@@ -7,6 +7,12 @@ import { useToast } from './Toast';
 import { getPage, updatePage } from '../../api/admin';
 import { errorMessage } from '../../api/axiosInstance';
 
+// Some entries in `fields` are a whole block of inputs; these are the DB columns each block saves.
+const GROUP_COLUMNS = {
+  incharge_message: ['incharge_name', 'incharge_role', 'incharge_photo_url', 'incharge_message'],
+  leaders: ['headgirl_name', 'headgirl_photo_url', 'headgirl_message', 'incharge_name', 'incharge_role', 'incharge_photo_url', 'incharge_message', 'vice_name', 'vice_photo_url', 'vice_message', 'team_photo_url'],
+};
+
 // Edits title/subtitle/banner/body of one CMS page. `fields` limits which inputs are shown.
 export default function PageForm({ slug, fields = ['title', 'subtitle', 'banner_url', 'body', 'is_active'], onLoaded, bannerLabel = 'Banner Image' }) {
   const toast = useToast();
@@ -27,7 +33,7 @@ export default function PageForm({ slug, fields = ['title', 'subtitle', 'banner_
     e.preventDefault();
     setBusy(true);
     try {
-      await updatePage(slug, Object.fromEntries(fields.map((k) => [k, form[k]])));
+      await updatePage(slug, Object.fromEntries(fields.flatMap((k) => GROUP_COLUMNS[k] || [k]).map((k) => [k, form[k] ?? ''])));
       toast.success('Page saved');
     } catch (err) {
       toast.error(errorMessage(err, 'Failed to save page'));

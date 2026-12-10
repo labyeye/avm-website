@@ -26,6 +26,8 @@ try {
 
 $dir = realpath(__DIR__ . '/../../uploads');
 $tmp = tempnam(sys_get_temp_dir(), 'evz');
+// Also runs when the visitor cancels the download, which would otherwise leave the ZIP filling up /tmp.
+register_shutdown_function(function () use ($tmp) { if (is_file($tmp)) unlink($tmp); });
 $zip = new ZipArchive();
 if ($zip->open($tmp, ZipArchive::OVERWRITE) !== true) fail('Could not create ZIP', 500);
 $n = 0;

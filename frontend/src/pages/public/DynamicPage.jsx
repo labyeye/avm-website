@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ChevronRight, Download, Eye, FileText, Maximize2, User, X } from "lucide-react";
+import { ChevronRight, Download, Eye, FileText, Maximize2, User, Users, X } from "lucide-react";
 import SiteLayout from "../../components/public/SiteLayout";
 import RichText from "../../components/public/RichText";
 import ContactSection from "../../components/public/ContactSection";
@@ -260,21 +260,59 @@ function PersonMessage({ page, prefix = "incharge", role, fallbackAlt = "Photo" 
 }
 const InCharge = ({ page }) => <PersonMessage page={page} prefix="incharge" fallbackAlt="In-charge" />;
 
-// Student Leadership: Head Girl, In-charge, Vice Captain messages, then the team photo.
+// Student Leadership: team photo, then each leader's message with the photo alternating right / left, then all members.
 function LeaderMessages({ page }) {
+  const [showAll, setShowAll] = useState(false);
+  const leaders = [["headgirl", "Head Girl"], ["incharge", page.incharge_role || "In-charge"], ["vice", "Vice Captain"]]
+    .map(([k, role]) => ({ k, role, name: page[`${k}_name`], message: page[`${k}_message`], photo: page[`${k}_photo_url`] }))
+    .filter((p) => p.name || p.message || p.photo);
   return (
-    <div className="space-y-6">
-      <PersonMessage page={page} prefix="headgirl" role="Head Girl" />
-      <PersonMessage page={page} prefix="incharge" />
-      <PersonMessage page={page} prefix="vice" role="Vice Captain" />
+    <div className="mt-8">
       {page.team_photo_url && (
         <Reveal from="up">
-          <figure className="mt-2">
+          <figure>
             <ZoomImage src={page.team_photo_url} alt={`${page.title} team`} onError={imgFallback(1200, 675, "Team photo")} className="w-full rounded-2xl object-cover" />
             <figcaption className="mt-2 text-center text-sm text-white/70">Our Student Leadership Team</figcaption>
           </figure>
         </Reveal>
       )}
+      {leaders.length > 0 && (
+        <div className="mt-12 space-y-14 md:space-y-20">
+          {leaders.map((p, i) => (
+            <div key={p.k} className={`grid items-center gap-8 md:gap-14 ${i % 2 ? "md:grid-cols-[320px_1fr]" : "md:grid-cols-[1fr_320px]"}`}>
+              {/* Photo comes first on mobile; on desktop it sits right, then left, then right. */}
+              <div className={i % 2 ? "" : "md:order-2"}>
+                <Reveal from={i % 2 ? "left" : "right"}>
+                  <div className="text-center">
+                    <ZoomImage
+                      src={p.photo || placeholder(400, 400, "Photo", "16346b")}
+                      alt={p.name || p.role}
+                      onError={imgFallback(400, 400, "Photo")}
+                      className="mx-auto aspect-square w-full max-w-[320px] rounded-3xl object-cover object-top shadow-2xl"
+                    />
+                    {p.name && <h3 className="mt-4 text-xl font-semibold">{p.name}</h3>}
+                    <p className="text-xs uppercase tracking-wide text-gold-400">{p.role}</p>
+                  </div>
+                </Reveal>
+              </div>
+              <Reveal from={i % 2 ? "right" : "left"}>
+                <div>
+                  <h2 className="mb-3 text-2xl font-bold md:text-3xl">{p.role}'s Message</h2>
+                  <RichText text={p.message} className="text-[15px]" />
+                </div>
+              </Reveal>
+            </div>
+          ))}
+        </div>
+      )}
+      {page.items.length > 0 && (
+        <div className="mt-12 text-center">
+          <button className="btn-gold !px-6 !py-3 text-base" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
+            <Users size={18} /> {showAll ? "Hide team members" : "See all team members"}
+          </button>
+        </div>
+      )}
+      {showAll && <DetailCards items={page.items} kind="leadership" />}
     </div>
   );
 }
@@ -669,7 +707,6 @@ export default function DynamicPage() {
         {L === "achievements" && <Achievements items={page.items} />}
         {L === "sports" && <SportCards items={page.items} slug={slug} />}
         {L === "sports" && <MasonryGallery urls={parseGallery(page.gallery)} title={page.title} />}
-        {L === "leadership" && <DetailCards items={page.items} kind={L} />}
         {L === "downloads" && <Downloads items={page.items} />}
         {L === "contact" && <ContactSection />}
       </div>
