@@ -7,6 +7,7 @@ export const getGallery = () => data(api.get(`${P}/gallery.php`));
 export const getTestimonials = () => data(api.get(`${P}/testimonials.php`));
 export const getNotices = () => data(api.get(`${P}/notices.php`));
 export const getSettings = () => data(api.get(`${P}/settings.php`));
+export const getCaptcha = () => data(api.get(`${P}/captcha.php`));
 export const submitAdmission = (body) => data(api.post(`${P}/admissions.php`, body));
 export const downloadUrl = (id) => `${api.defaults.baseURL}${P}/download.php?id=${id}`;
 export const downloadPageUrl = (slug) => `${api.defaults.baseURL}${P}/download.php?page=${encodeURIComponent(slug)}`;

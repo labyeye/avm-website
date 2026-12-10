@@ -36,7 +36,7 @@ export default function LiveAdmin() {
 
   return (
     <AdminLayout title="YouTube Live">
-      <form onSubmit={save} className="max-w-3xl space-y-4 rounded-xl bg-white p-5 shadow-sm">
+      <form onSubmit={save} className="grid items-start gap-4 md:grid-cols-2 rounded-xl bg-white p-5 shadow-sm">
         <div>
           <label className="label" htmlFor="live_title">Title</label>
           <input id="live_title" className="field" value={form.live_title} onChange={(e) => set('live_title', e.target.value)} />
@@ -47,15 +47,15 @@ export default function LiveAdmin() {
           {form.live_url && !valid && <p className="mt-1 text-xs text-red-600">This doesn't look like a YouTube video / live link.</p>}
         </div>
         {valid && (
-          <div className="aspect-video max-w-md overflow-hidden rounded-lg bg-black">
+          <div className="aspect-video w-full max-w-md md:col-span-2 overflow-hidden rounded-lg bg-black">
             <iframe title="Preview" className="h-full w-full" src={`https://www.youtube.com/embed/${form.live_url.match(ID_RE)[1]}`} allowFullScreen />
           </div>
         )}
-        <label className="flex items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm">
+        <label className="flex items-center gap-3 md:col-span-2 rounded-lg border border-slate-200 p-3 text-sm">
           <input type="checkbox" checked={form.live_active} onChange={(e) => set('live_active', e.target.checked)} />
           <span><b>Go Live</b> — shows a red <b>LIVE</b> tag after “Contact Us” in the website menu and opens the Live page.</span>
         </label>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 md:col-span-2">
           <button className="btn-gold" disabled={busy}><Save size={16} /> {busy ? 'Saving…' : 'Save'}</button>
           <a href="/live" target="_blank" rel="noreferrer" className="btn-ghost"><Radio size={14} /> View live page</a>
         </div>

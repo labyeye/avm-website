@@ -20,6 +20,8 @@ function MediaManager({ event, onBack }) {
   const [progress, setProgress] = useState(null);
   const [video, setVideo] = useState({ url: '', caption: '' });
   const [deleting, setDeleting] = useState(null);
+  const [confirmAll, setConfirmAll] = useState(false);
+  const [wiping, setWiping] = useState(null);
 
   const load = () => eventMediaApi.list(event.id).then(setRows).catch((e) => toast.error(errorMessage(e, 'Failed to load media')));
   useEffect(() => { load(); /* eslint-disable-next-line */ }, [event.id]);
@@ -52,6 +54,20 @@ function MediaManager({ event, onBack }) {
       toast.success('Video added');
       load();
     } catch (err) { toast.error(errorMessage(err)); }
+  };
+
+  const deleteAllPhotos = async () => {
+    setConfirmAll(false);
+    let done = 0, failed = 0;
+    for (const r of photos) {
+      setWiping(`${done + failed + 1}/${photos.length}`);
+      try { await eventMediaApi.remove(r.id); done++; }
+      catch { failed++; }
+    }
+    setWiping(null);
+    if (done) toast.success(`${done} photo${done > 1 ? 's' : ''} deleted`);
+    if (failed) toast.error(`${failed} photo${failed > 1 ? 's' : ''} could not be deleted`);
+    load();
   };
 
   const patch = async (id, body, ok) => {
@@ -116,9 +132,14 @@ function MediaManager({ event, onBack }) {
         <h3 className="mb-1 font-semibold">Photos <span className="text-sm font-normal text-slate-500">({photos.length})</span></h3>
         <p className="mb-3 text-sm text-slate-500">Select many photos at once. Each photo appears in the gallery (with download); tick “Album” to include it as a page in the flip album, whose cover is the event poster.</p>
         <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple className="hidden" onChange={uploadPhotos} />
-        <button className="btn-gold" disabled={progress !== null} onClick={() => fileInput.current.click()}>
+        <button className="btn-gold" disabled={progress !== null || wiping !== null} onClick={() => fileInput.current.click()}>
           <ImagePlus size={16} /> {progress ? `Uploading ${progress}…` : 'Upload photos'}
         </button>
+        {photos.length > 0 && (
+          <button className="btn-danger ml-2" disabled={progress !== null || wiping !== null} onClick={() => setConfirmAll(true)}>
+            <Trash2 size={16} /> {wiping ? `Deleting ${wiping}…` : 'Delete all photos'}
+          </button>
+        )}
         <p className="mt-2 text-xs text-slate-500">JPG, PNG, WEBP or GIF, up to 50 MB each.</p>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {photos.map((r, i) => <Card key={r.id} r={r} list={photos} i={i} />)}
@@ -136,6 +157,14 @@ function MediaManager({ event, onBack }) {
           {videos.map((r, i) => <Card key={r.id} r={r} list={videos} i={i} />)}
         </div>
       </section>
+
+      <Modal open={confirmAll} title={`Delete all ${photos.length} photos?`} onClose={() => setConfirmAll(false)}
+        footer={<>
+          <button className="btn-ghost" onClick={() => setConfirmAll(false)}>Cancel</button>
+          <button className="btn-danger" onClick={deleteAllPhotos}>Delete all</button>
+        </>}>
+        This removes every photo of <b>{event.title}</b> from the gallery and album. Videos are kept. This cannot be undone.
+      </Modal>
 
       <Modal open={!!deleting} title="Delete this item?" onClose={() => setDeleting(null)}
         footer={<>
@@ -201,17 +230,15 @@ export default function EventsAdmin() {
 
       <Modal open={!!form} title={form?.id ? 'Edit Event' : 'Add Event'} onClose={() => setForm(null)} wide>
         {form && (
-          <form onSubmit={save} className="space-y-3">
-            <div><label className="label">Event name</label><input className="field" required value={form.title} onChange={(e) => set('title', e.target.value)} /></div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div><label className="label">Date</label><input type="date" required className="field" value={form.event_date} onChange={(e) => set('event_date', e.target.value)} /></div>
+          <form onSubmit={save} className="grid items-start gap-4 md:grid-cols-2">
+            <div className="md:col-span-2"><label className="label">Event name</label><input className="field" required value={form.title} onChange={(e) => set('title', e.target.value)} /></div>
+            <div><label className="label">Date</label><input type="date" required className="field" value={form.event_date} onChange={(e) => set('event_date', e.target.value)} /></div>
               <div><label className="label">Location / venue</label><input className="field" value={form.location ?? ''} onChange={(e) => set('location', e.target.value)} /></div>
-            </div>
-            <div><label className="label">Details</label><textarea rows={5} className="field" value={form.description ?? ''} onChange={(e) => set('description', e.target.value)} /></div>
-            <div><label className="label">Poster (thumbnail &amp; album cover)</label><ImageUpload aspect={3 / 4} value={form.poster_url} onChange={(u) => set('poster_url', u)} /></div>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!form.is_active} onChange={(e) => set('is_active', e.target.checked)} /> Active (visible on website)</label>
-            <p className="text-xs text-slate-500">After saving, use “Photos &amp; Videos” on the event row to add the gallery and album.</p>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="md:col-span-2"><label className="label">Details</label><textarea rows={5} className="field" value={form.description ?? ''} onChange={(e) => set('description', e.target.value)} /></div>
+            <div className="md:col-span-2"><label className="label">Poster (thumbnail &amp; album cover)</label><ImageUpload aspect={3 / 4} value={form.poster_url} onChange={(u) => set('poster_url', u)} /></div>
+            <label className="flex items-center gap-2 text-sm md:col-span-2"><input type="checkbox" checked={!!form.is_active} onChange={(e) => set('is_active', e.target.checked)} /> Active (visible on website)</label>
+            <p className="text-xs text-slate-500 md:col-span-2">After saving, use “Photos &amp; Videos” on the event row to add the gallery and album.</p>
+            <div className="flex justify-end gap-2 pt-2 md:col-span-2">
               <button type="button" className="btn-ghost" onClick={() => setForm(null)}>Cancel</button>
               <button className="btn-gold">Save</button>
             </div>

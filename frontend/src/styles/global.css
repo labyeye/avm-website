@@ -7,10 +7,8 @@ html { scroll-behavior: smooth; }
 /* Masonry columns drift by exactly one copy of their content (--shift is measured in JS). */
 @keyframes colShift { to { transform: translateY(var(--shift)); } }
 
-/* Headings: "The Seasons" (drop TheSeasons.woff2 / .otf into public/fonts/); Cormorant Garamond is the interim fallback.
-   Body, subtitles, descriptions: Arial MT Pro (uses the installed font, else Arial). */
-@font-face { font-family: 'The Seasons'; src: url('/fonts/TheSeasons.woff2') format('woff2'), url('/fonts/TheSeasons.otf') format('opentype'); font-weight: 100 900; font-display: swap; }
-h1, h2, h3, h4, h5, h6 { font-family: 'The Seasons', 'Cormorant Garamond', Georgia, serif; font-weight: 400; letter-spacing: 0.01em; }
+/* Inter across the whole site (loaded in index.html). */
+h1, h2, h3, h4, h5, h6 { font-family: Inter, system-ui, sans-serif; font-weight: 600; letter-spacing: -0.01em; }
 
 html, body { overflow-x: clip; }
 body { @apply font-sans text-white bg-navy-700 antialiased; }
@@ -25,55 +23,16 @@ body { @apply font-sans text-white bg-navy-700 antialiased; }
   .label { @apply mb-1 block text-xs font-semibold text-slate-600; }
 }
 
-/* Admin: neumorphism (soft UI) in the website's navy + gold. Every surface is the same soft blue-grey as the page and is shaped by a light and a dark shadow:
-   raised = sticks out, inset = pressed in. Scoped so the public site is unaffected. */
-.admin {
-  --neu-bg: #e6ebf2;
-  --neu-light: #ffffff;
-  --neu-dark: #c2cada;
-  --raised: 7px 7px 16px var(--neu-dark), -7px -7px 16px var(--neu-light);
-  --raised-sm: 4px 4px 9px var(--neu-dark), -4px -4px 9px var(--neu-light);
-  --inset: inset 4px 4px 9px var(--neu-dark), inset -4px -4px 9px var(--neu-light);
-  --ease: cubic-bezier(.2, .8, .2, 1);
-  font-family: 'Arial MT Pro', Arial, Helvetica, sans-serif;
-  background: var(--neu-bg);
-}
+/* Admin: plain, minimal UI. White cards with thin borders on a light grey page. Scoped so the public site is unaffected. */
+.admin { font-family: Inter, system-ui, sans-serif; background: #f8fafc; }
 .admin h1, .admin h2, .admin h3, .admin h4 { font-family: inherit; font-weight: 600; letter-spacing: 0; }
 
-/* Panels, tables, modals, tiles, sidebar, top bar: raised soft surfaces */
-.admin [class~="bg-white"], .admin .tile { background: var(--neu-bg); }
-.admin [class~="bg-white"][class*="rounded-"], .admin .tile { box-shadow: var(--raised); border-color: transparent; }
-.admin aside { box-shadow: 8px 0 18px -6px var(--neu-dark); border: 0; }
-.admin header { box-shadow: 0 8px 16px -8px var(--neu-dark); border: 0; }
-.admin .tile { transition: box-shadow .25s var(--ease); }
-.admin .tile:hover { box-shadow: var(--raised-sm); }
+.admin [class~="bg-white"][class*="rounded-"], .admin .tile { background: #fff; border: 1px solid #e2e8f0; box-shadow: none; }
+.admin aside { border-right: 1px solid #e2e8f0; }
+.admin header { border-bottom: 1px solid #e2e8f0; }
 
-/* Buttons: soft raised, press in */
-.admin .btn-gold, .admin .btn-ghost, .admin .btn-danger {
-  background: var(--neu-bg); border: 0; border-radius: .875rem; font-weight: 600;
-  box-shadow: var(--raised-sm); transition: box-shadow .2s var(--ease), color .2s, transform .2s var(--ease);
-}
-.admin .btn-gold { color: #16346b; }
-.admin .btn-ghost { color: #334155; }
-.admin .btn-danger { color: #dc2626; }
-.admin .btn-gold:hover, .admin .btn-ghost:hover, .admin .btn-danger:hover { background: var(--neu-bg); box-shadow: 6px 6px 12px var(--neu-dark), -6px -6px 12px var(--neu-light); }
-.admin .btn-gold:active, .admin .btn-ghost:active, .admin .btn-danger:active, .admin .btn-gold:disabled { box-shadow: var(--inset); transform: scale(.98); }
-
-/* Inputs: pressed into the surface */
-.admin .field { background: var(--neu-bg); border: 0; border-radius: .75rem; box-shadow: var(--inset); transition: box-shadow .2s var(--ease); }
-.admin .field:focus { box-shadow: var(--inset), 0 0 0 2px rgba(201, 165, 74, .55); }
-.admin .label { font-weight: 600; color: #475569; }
-.admin thead { background: transparent !important; }
-.admin tbody tr { border-color: rgba(10, 22, 40, .08) !important; }
-
-/* Entrance: content rises in, staggered; popups and tiles pop */
-@keyframes adminRise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@keyframes adminPop { from { opacity: 0; transform: scale(.95); } to { opacity: 1; transform: none; } }
-.admin main > *, .admin main > * > * { animation: adminRise .5s var(--ease) both; }
-.admin main > * > *:nth-child(2) { animation-delay: .07s; }
-.admin main > * > *:nth-child(3) { animation-delay: .14s; }
-.admin .tile { animation: adminPop .45s var(--ease) both; }
-.admin .tile:nth-child(2) { animation-delay: .06s; } .admin .tile:nth-child(3) { animation-delay: .12s; } .admin .tile:nth-child(4) { animation-delay: .18s; }
-.admin [role="dialog"] > div:last-child { animation: adminPop .25s var(--ease) both; }
-.admin tbody tr { animation: adminRise .4s var(--ease) both; }
-@media (prefers-reduced-motion: reduce) { .admin *, .admin *::before, .admin *::after { animation: none !important; transition-duration: .01ms !important; } }
+.admin .btn-gold, .admin .btn-ghost, .admin .btn-danger { border-radius: .5rem; font-weight: 500; }
+.admin .btn-gold { background: #0f2347; color: #fff; }
+.admin .btn-gold:hover { background: #16346b; }
+.admin .label { font-weight: 500; color: #475569; }
+.admin .field:focus { border-color: #0f2347; box-shadow: 0 0 0 3px rgb(15 35 71 / .12); }

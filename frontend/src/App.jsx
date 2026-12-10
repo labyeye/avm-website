@@ -5,6 +5,7 @@ import DynamicPage from './pages/public/DynamicPage';
 import Live from './pages/public/Live';
 import Events from './pages/public/Events';
 import EventDetail from './pages/public/EventDetail';
+import SportDetail from './pages/public/SportDetail';
 import ProtectedRoute from './components/admin/ProtectedRoute';
 
 // Admin bundle is split from the public site.
@@ -28,6 +29,8 @@ export default function App() {
     <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-slate-500">Loading…</div>}>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/about-us/why-avm" element={<Navigate to="/" replace />} />
+        <Route path="/sports-and-activities/:group/:itemId" element={<SportDetail />} />
         <Route path="/live" element={<Live />} />
         <Route path="/events" element={<Events />} />
         <Route path="/events/:id" element={<EventDetail />} />

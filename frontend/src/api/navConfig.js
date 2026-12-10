@@ -13,8 +13,8 @@ export const NAV = [
     label: 'About Us', to: '/about-us',
     children: sub('about-us', [
       ['About AVM', 'about-avm'],
-      ['Why AVM', 'why-avm'],
       ["Principal's Welcome", 'principals-welcome'],
+      ["Vice Principal's Message", 'vice-principals-message'],
       ['Virtual Tour', 'virtual-tour'],
       ['Working Committee', 'working-committee'],
     ]),

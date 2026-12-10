@@ -5,6 +5,7 @@ import App from './App';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './components/admin/Toast';
 import './styles/global.css';
+import './styles/theme-light.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

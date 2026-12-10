@@ -433,3 +433,32 @@ INSERT INTO page_items (page_slug, title, subtitle, description, image_url, file
 INSERT INTO page_items (page_slug, title, subtitle, description, image_url, file_url, sort_order) SELECT 'sports-and-activities/activities','Annual Day','Stage','Dance, drama and music in front of the whole school community.','/assets/photos/act-annualday.jpg','',COALESCE((SELECT MAX(sort_order) FROM page_items WHERE page_slug='sports-and-activities/activities'),0)+1 FROM DUAL WHERE EXISTS (SELECT 1 FROM pages WHERE slug='sports-and-activities/activities') AND NOT EXISTS (SELECT 1 FROM page_items WHERE page_slug='sports-and-activities/activities' AND title='Annual Day');
 INSERT INTO page_items (page_slug, title, subtitle, description, image_url, file_url, sort_order) SELECT 'sports-and-activities/activities','Festival Celebrations','Culture','Costume days, dandiya, rangoli and festivals celebrated together.','/assets/photos/act-festival.jpg','',COALESCE((SELECT MAX(sort_order) FROM page_items WHERE page_slug='sports-and-activities/activities'),0)+1 FROM DUAL WHERE EXISTS (SELECT 1 FROM pages WHERE slug='sports-and-activities/activities') AND NOT EXISTS (SELECT 1 FROM page_items WHERE page_slug='sports-and-activities/activities' AND title='Festival Celebrations');
 INSERT INTO page_items (page_slug, title, subtitle, description, image_url, file_url, sort_order) SELECT 'sports-and-activities/activities','Republic Day','National pride','Tricolour performances and a flag hoisting that students look forward to.','/assets/photos/act-republic.jpg','',COALESCE((SELECT MAX(sort_order) FROM page_items WHERE page_slug='sports-and-activities/activities'),0)+1 FROM DUAL WHERE EXISTS (SELECT 1 FROM pages WHERE slug='sports-and-activities/activities') AND NOT EXISTS (SELECT 1 FROM page_items WHERE page_slug='sports-and-activities/activities' AND title='Republic Day');
+
+-- Photo grid on sports pages + Vice Principal's message page. Safe to re-run.
+SET @s := IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'pages' AND column_name = 'gallery') = 0,
+  'ALTER TABLE pages ADD COLUMN gallery TEXT', 'SELECT 1');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+INSERT INTO pages (slug, title, subtitle, body, layout) VALUES ('about-us/vice-principals-message', "Vice Principal's Message", '', '', 'profile')
+  ON DUPLICATE KEY UPDATE slug = slug;
+INSERT INTO page_items (page_slug, title, subtitle, image_url)
+  SELECT 'about-us/vice-principals-message', 'Vice Principal', 'Vice Principal, Adarsh Vidya Mandir', '' FROM DUAL
+  WHERE NOT EXISTS (SELECT 1 FROM page_items WHERE page_slug = 'about-us/vice-principals-message');
+
+-- Extra admission enquiry fields. Safe to re-run.
+SET @s := IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'admissions' AND column_name = 'relationship') = 0,
+  'ALTER TABLE admissions ADD COLUMN relationship VARCHAR(30) NOT NULL DEFAULT '''', ADD COLUMN state VARCHAR(80) NOT NULL DEFAULT '''', ADD COLUMN city VARCHAR(80) NOT NULL DEFAULT '''', ADD COLUMN curriculum VARCHAR(30) NOT NULL DEFAULT ''''', 'SELECT 1');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- FAQ section on the home page (edit in Admin → Home → FAQ). Safe to re-run.
+INSERT INTO pages (slug, title, subtitle, body, layout) VALUES ('home-faq', 'Frequently Asked Questions', 'Quick answers for parents', '', 'faq')
+  ON DUPLICATE KEY UPDATE slug = slug;
+INSERT INTO page_items (page_slug, title, description, sort_order)
+SELECT * FROM (
+  SELECT 'home-faq' AS page_slug, 'Which board is the school affiliated to?' AS title, 'Adarsh Vidya Mandir is affiliated to CBSE.' AS description, 1 AS sort_order
+  UNION ALL SELECT 'home-faq', 'Which classes does the school offer?', 'We offer classes from Pre-Primary (Nursery) up to Class 10.', 2
+  UNION ALL SELECT 'home-faq', 'How can I apply for admission?', 'Fill in the Admission Enquiry form on this website, or visit the school office. Our team will contact you with the next steps.', 3
+  UNION ALL SELECT 'home-faq', 'Where can I see the fee structure?', 'Open Admission → Fee Structure in the menu, or contact the school office.', 4
+  UNION ALL SELECT 'home-faq', 'Where is the school located?', 'Sikanderpur, Gaushala Campus, Near Rani Sati Mandir, Muzaffarpur.', 5
+  UNION ALL SELECT 'home-faq', 'How can I contact the school?', 'Call +91 9430051629 or email avm.smfp@gmail.com.', 6
+) AS seed
+WHERE NOT EXISTS (SELECT 1 FROM page_items WHERE page_slug = 'home-faq');

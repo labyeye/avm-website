@@ -9,7 +9,7 @@ const TONES = {
 export default function StatCard({ icon: Icon, label, value, tone = 'navy' }) {
   return (
     <div className="tile flex items-center gap-4 rounded-2xl p-5">
-      <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full [box-shadow:var(--inset)] ${TONES[tone]}`}>
+      <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-100 ${TONES[tone]}`}>
         <Icon size={22} strokeWidth={1.75} />
       </span>
       <div>

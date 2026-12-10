@@ -42,7 +42,6 @@ export default function FacilityTabs({ items }) {
         />
         <div>
           <h2 className="text-2xl font-semibold text-gold-400 md:text-3xl">{cur.title}</h2>
-          {cur.subtitle && <p className="mt-1 text-sm uppercase tracking-wide text-white/70">{cur.subtitle}</p>}
           <p className="mt-4 whitespace-pre-line leading-relaxed text-white/90">{cur.description}</p>
         </div>
       </div>

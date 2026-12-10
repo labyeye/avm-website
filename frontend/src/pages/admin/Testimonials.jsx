@@ -14,11 +14,11 @@ const EMPTY = { title: '', video_url: '', thumbnail_url: '', is_active: true };
 function TForm({ value, onChange }) {
   const set = (k, v) => onChange({ ...value, [k]: v });
   return (
-    <div className="space-y-3">
-      <div><label className="label">Title</label><input className="field" required value={value.title} onChange={(e) => set('title', e.target.value)} /></div>
+    <div className="grid items-start gap-4 md:grid-cols-2">
+      <div className="md:col-span-2"><label className="label">Title</label><input className="field" required value={value.title} onChange={(e) => set('title', e.target.value)} /></div>
       <div><label className="label">Video</label><VideoUpload value={value.video_url} onChange={(u) => set('video_url', u)} /></div>
       <div><label className="label">Thumbnail Image</label><ImageUpload aspect={9 / 16} value={value.thumbnail_url} onChange={(u) => set('thumbnail_url', u)} /></div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!value.is_active} onChange={(e) => set('is_active', e.target.checked)} /> Active</label>
+      <label className="flex items-center gap-2 text-sm md:col-span-2"><input type="checkbox" checked={!!value.is_active} onChange={(e) => set('is_active', e.target.checked)} /> Active</label>
     </div>
   );
 }
@@ -67,7 +67,7 @@ export default function Testimonials({ embedded = false }) {
         {!items.length && <p className="text-slate-500">No testimonials yet.</p>}
       </div>
 
-      <Modal open={!!editing} title="Edit Testimonial" onClose={() => setEditing(null)}>
+      <Modal open={!!editing} title="Edit Testimonial" onClose={() => setEditing(null)} wide>
         {editing && (
           <form onSubmit={async (e) => { e.preventDefault(); if (await run(() => testimonialsApi.update(editing.id, editing), 'Testimonial updated')) setEditing(null); }}>
             <TForm value={editing} onChange={setEditing} />

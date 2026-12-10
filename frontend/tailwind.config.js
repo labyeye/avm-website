@@ -7,7 +7,7 @@ export default {
         navy: { 950: '#0a1628', 900: '#0f2347', 800: '#16346b', 700: '#1a3a7a', 600: '#2a4d94' },
         gold: { 400: '#dcba6a', 500: '#c9a54a', 600: '#a98836' },
       },
-      fontFamily: { sans: ['Arial MT Pro', 'Arial', 'Helvetica', 'sans-serif'], display: ['The Seasons', 'Cormorant Garamond', 'Georgia', 'serif'] },
+      fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], display: ['Inter', 'system-ui', 'sans-serif'] },
       keyframes: {
         admBlink: { '0%,100%': { opacity: 1, boxShadow: '0 0 0 0 rgba(220,38,38,.7)' }, '50%': { opacity: .55, boxShadow: '0 0 0 14px rgba(220,38,38,0)' } },
         marquee: { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(-50%)' } },

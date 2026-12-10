@@ -18,7 +18,7 @@ export default function SiteLayout({ children }) {
       <Navbar />
       <NoticeTicker />
       <AdmissionBanner text={settings.admission_banner} />
-      <main>{children}</main>
+      <main className="theme-light">{children}</main>
       <FloatingActions settings={settings} />
       {settings.admission_button_visible === 'true' && <AdmissionsOpenButton />}
       <Reveal from="up" clip><Footer settings={settings} /></Reveal>

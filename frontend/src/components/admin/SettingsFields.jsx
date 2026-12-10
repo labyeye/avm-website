@@ -29,9 +29,9 @@ export default function SettingsFields({ fields }) {
   };
 
   return (
-    <form onSubmit={save} className="max-w-3xl space-y-4 rounded-xl bg-white p-5 shadow-sm">
+    <form onSubmit={save} className="grid items-start gap-4 md:grid-cols-2 rounded-xl bg-white p-5 shadow-sm">
       {fields.map((f) => (
-        <div key={f.key}>
+        <div key={f.key} className={f.textarea || f.toggle ? 'md:col-span-2' : ''}>
           {f.toggle ? (
             <label className="flex cursor-pointer items-center gap-3">
               <input id={f.key} type="checkbox" role="switch" className="peer sr-only"
@@ -50,7 +50,7 @@ export default function SettingsFields({ fields }) {
           {f.hint && <p className="mt-1 text-xs text-slate-500">{f.hint}</p>}
         </div>
       ))}
-      <button className="btn-gold" disabled={busy}><Save size={16} /> {busy ? 'Saving…' : 'Save'}</button>
+      <button className="btn-gold justify-self-start md:col-span-2" disabled={busy}><Save size={16} /> {busy ? 'Saving…' : 'Save'}</button>
     </form>
   );
 }

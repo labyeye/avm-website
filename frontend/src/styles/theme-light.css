@@ -1,0 +1,19 @@
+/* TRIAL: light background for the public site.
+   To go back to blue, remove "theme-light" from <main> in components/public/SiteLayout.jsx.
+   Areas that stay dark (photo overlays, popups, navy cards) are listed in each :not() below; add class "keep-dark" to any other. */
+
+.theme-light { background: #fff; }
+.theme-light .bg-navy-700 { background-color: #fff; color: #334155; }
+.theme-light :is(#notice-board, #facilities, #testimonials).bg-navy-700 { background-color: #fbf6ec; }
+
+/* Dark areas inside a light section keep white text. */
+.theme-light .bg-navy-700 :is(.bg-navy-900, .bg-navy-950, .keep-dark, .fixed, .bg-gradient-to-t) { color: #fff; }
+
+.theme-light .bg-navy-700 :is(h1, h2, h3, h4):not(:is(.bg-navy-900, .bg-navy-950, .keep-dark, .fixed, .bg-gradient-to-t) *) { color: #0f2347; }
+.theme-light .bg-navy-700 .text-white:not(:is(.bg-navy-900, .bg-navy-950, .keep-dark, .fixed, .bg-gradient-to-t), :is(.bg-navy-900, .bg-navy-950, .keep-dark, .fixed, .bg-gradient-to-t) *) { color: #1e293b; }
+.theme-light .bg-navy-700 [class*="text-white/"]:not(:is(.bg-navy-900, .bg-navy-950, .keep-dark, .fixed, .bg-gradient-to-t), :is(.bg-navy-900, .bg-navy-950, .keep-dark, .fixed, .bg-gradient-to-t) *) { color: #475569; }
+.theme-light .bg-navy-700 .text-gold-400:not(:is(.bg-navy-900, .bg-navy-950, .keep-dark, .fixed, .bg-gradient-to-t), :is(.bg-navy-900, .bg-navy-950, .keep-dark, .fixed, .bg-gradient-to-t) *) { color: #8a6a1c; }
+
+/* Translucent white panels become soft navy tints. */
+.theme-light .bg-navy-700 :is([class^="bg-white/"], [class*=" bg-white/"]):not(:is(.bg-navy-900, .bg-navy-950, .keep-dark, .fixed) *) { background-color: rgb(15 35 71 / 0.06); }
+.theme-light .bg-navy-700 [class*="border-white/"]:not(:is(.bg-navy-900, .bg-navy-950, .keep-dark, .fixed) *) { border-color: rgb(15 35 71 / 0.14); }

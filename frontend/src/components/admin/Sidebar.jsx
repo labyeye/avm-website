@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Settings, LogOut, X, Home, FileText, ChevronDown, Radio } from 'lucide-react';
+import { LayoutDashboard, Settings, LogOut, X, Home, FileText, ChevronDown, Radio, Info, UserPlus, BookOpen, Trophy, Flag, FileCheck, GraduationCap, Phone } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import avmlogo from '../../assets/logo-256.png';
 
@@ -8,10 +8,14 @@ import { NAV as SITE_NAV } from '../../api/navConfig';
 
 // Every public page gets its own tabbed editor at /admin/pages/<slug> (Home has /admin/home); nested pages expand under their parent.
 const toAdmin = (to) => (to === '/' ? '/admin/home' : to === '/events' ? '/admin/events' : `/admin/pages/${to.slice(1)}`);
+const ICON_BY_PATH = {
+  '/': Home, '/about-us': Info, '/admission': UserPlus, '/academics': BookOpen, '/sports-and-activities': Trophy,
+  '/pastoral': Flag, '/public-disclosure': FileCheck, '/alumni': GraduationCap, '/contact-us': Phone,
+};
 const toTree = (nodes) => nodes.map((n) => ({
   label: n.label,
   to: toAdmin(n.to),
-  icon: n.to === '/' ? Home : FileText,
+  icon: ICON_BY_PATH[n.to] || FileText,
   children: n.children ? toTree(n.children) : null,
 }));
 const PAGE_TREE = toTree(SITE_NAV);
@@ -23,8 +27,8 @@ const GROUPS = [
 ];
 
 const itemCls = (isActive, depth) =>
-  `relative flex h-9 flex-1 items-center gap-2 rounded-lg transition-all duration-200 ${depth ? 'pl-3 pr-2 text-[13px]' : 'px-3 text-sm'} ${
-    isActive ? 'font-semibold text-navy-900 [box-shadow:var(--inset)]' : 'text-slate-600 hover:text-navy-950 hover:[box-shadow:var(--raised-sm)]'
+  `relative flex min-w-0 flex-1 items-center gap-3 rounded-lg transition-all duration-200 ${depth ? 'h-10 pl-[42px] pr-2 text-sm' : 'h-11 px-3 text-[15px]'} ${
+    isActive ? 'bg-slate-100 font-semibold text-navy-900' : 'text-slate-600 hover:bg-slate-50 hover:text-navy-950'
   }`;
 
 function TreeNode({ node, depth = 0, onClose }) {
@@ -34,17 +38,26 @@ function TreeNode({ node, depth = 0, onClose }) {
   const Icon = node.icon;
   return (
     <div>
-      <div className="flex items-center" style={{ paddingLeft: depth * 12 }}>
+      <div className="flex items-center" style={{ paddingLeft: Math.max(depth - 1, 0) * 14 }}>
         <NavLink to={node.to} end={!!node.children} onClick={onClose} className={({ isActive }) => itemCls(isActive, depth)}>
-          {depth === 0 && <Icon size={16} strokeWidth={1.5} />} <span className="truncate">{node.label}</span>
+          {depth === 0 && <Icon size={19} strokeWidth={1.75} className="shrink-0" />} <span className="truncate">{node.label}</span>
         </NavLink>
         {node.children && (
           <button className="p-2 text-slate-500 transition-colors hover:text-navy-950" aria-label={`Toggle ${node.label}`} aria-expanded={open} onClick={() => setOpen(!open)}>
-            <ChevronDown size={14} className={`transition ${open ? 'rotate-180' : ''}`} />
+            <ChevronDown size={16} className={`transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
           </button>
         )}
       </div>
-      {node.children && open && node.children.map((c) => <TreeNode key={c.to} node={c} depth={depth + 1} onClose={onClose} />)}
+      {node.children && (
+        // Height animates through grid rows; `invisible` keeps closed links out of the tab order.
+        <div className={`grid transition-[grid-template-rows,visibility,opacity] duration-300 ease-in-out motion-reduce:transition-none ${open ? 'visible grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0'}`}>
+          <div className="min-h-0 overflow-hidden">
+            <div className="space-y-1 pt-1">
+              {node.children.map((c) => <TreeNode key={c.to} node={c} depth={depth + 1} onClose={onClose} />)}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -74,22 +87,22 @@ export default function Sidebar({ open, onClose }) {
           </div>
           <button className="lg:hidden" onClick={onClose} aria-label="Close menu"><X size={18} /></button>
         </div>
-        <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
+        <nav className="flex-1 overflow-y-auto px-3 py-4">
           {GROUPS.map((g, gi) => (
-            <div key={gi} className={gi ? 'pt-6' : ''}>
-              {g.title && <div className="px-3 pb-2 text-xs font-medium text-slate-500">{g.title}</div>}
+            <div key={gi} className={`space-y-1 ${gi ? 'mt-5 border-t border-navy-950/10 pt-5' : ''}`}>
+              {g.title && <div className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">{g.title}</div>}
               {g.tree
                 ? g.tree.map((n) => <TreeNode key={n.to} node={n} onClose={onClose} />)
                 : g.items.map(({ to, label, icon: Icon, end }) => (
                   <NavLink key={to} to={to} end={end} onClick={onClose} className={({ isActive }) => itemCls(isActive, 0)}>
-                    <Icon size={16} strokeWidth={1.5} /> {label}
+                    <Icon size={19} strokeWidth={1.75} className="shrink-0" /> {label}
                   </NavLink>
                 ))}
             </div>
           ))}
         </nav>
-        <button onClick={handleLogout} className="m-3 flex h-9 items-center gap-2 rounded-lg px-3 text-sm text-slate-600 transition-colors duration-150 hover:bg-navy-950/5">
-          <LogOut size={16} strokeWidth={1.5} /> Log out
+        <button onClick={handleLogout} className="m-3 flex h-11 shrink-0 items-center gap-3 rounded-lg px-3 text-[15px] text-slate-600 transition-colors duration-150 hover:bg-navy-950/5">
+          <LogOut size={19} strokeWidth={1.75} /> Log out
         </button>
       </aside>
     </>

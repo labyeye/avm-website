@@ -1,11 +1,29 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Box, GraduationCap, Phone } from 'lucide-react';
 import { asset } from '../../api/assets';
 import { getPage } from '../../api/public';
 
 const INTERVAL = 5000;
 
+// Gold tab with a white icon circle, navy label: the three shortcut cards over the top of the hero.
+function HeroCard({ icon: Icon, label, to, href }) {
+  const cls = 'flex items-stretch overflow-hidden rounded-xl bg-navy-900 text-white shadow-lg';
+  const inner = (
+    <>
+      <span className="flex items-center rounded-r-full bg-gold-500 py-1.5 pl-1.5 pr-2.5 sm:py-2 sm:pl-3 sm:pr-5">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-navy-900 shadow sm:h-10 sm:w-10"><Icon className="h-4 w-4 sm:h-5 sm:w-5" /></span>
+      </span>
+      <span className="flex items-center whitespace-nowrap px-2.5 text-xs font-semibold sm:px-5 sm:text-base">{label}</span>
+    </>
+  );
+  if (to) return <Link to={to} className={`${cls} transition hover:bg-navy-800`}>{inner}</Link>;
+  if (href) return <a href={href} className={`${cls} transition hover:bg-navy-800`}>{inner}</a>;
+  return <div className={cls}>{inner}</div>;
+}
+
 // Slides come from the "home-hero" page in the CMS; falls back to the single heading/image settings.
-export default function Hero({ heading, image }) {
+export default function Hero({ heading, image, phone }) {
   const [slides, setSlides] = useState([]);
   const [idx, setIdx] = useState(0);
 
@@ -38,6 +56,11 @@ export default function Hero({ heading, image }) {
           </div>
         </div>
       ))}
+      <div className="absolute inset-x-0 top-3 z-10 flex flex-wrap justify-center gap-2 px-3 md:justify-end md:gap-3 md:px-6">
+        <HeroCard icon={GraduationCap} label="CBSE Affiliated" />
+        {phone && <HeroCard icon={Phone} label={phone} href={`tel:${phone.replace(/\s/g, '')}`} />}
+        <HeroCard icon={Box} label="3D Virtual Tour" to="/about-us/virtual-tour" />
+      </div>
       {list.length > 1 && (
         <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2">
           {list.map((s, i) => (

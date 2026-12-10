@@ -205,7 +205,7 @@ function Profile({ person, image, body }) {
 }
 
 
-const parseGallery = (v) => {
+export const parseGallery = (v) => {
   try {
     const a = JSON.parse(v || "[]");
     return Array.isArray(a) ? a : [];
@@ -215,7 +215,7 @@ const parseGallery = (v) => {
 };
 
 // Masonry photo grid (CSS columns); click a photo to open it full-size.
-function MasonryGallery({ urls, title }) {
+export function MasonryGallery({ urls, title }) {
   const [open, setOpen] = useState(null);
   if (!urls.length) return null;
   return (
@@ -224,7 +224,7 @@ function MasonryGallery({ urls, title }) {
       <div className="columns-2 gap-3 md:columns-3">
         {urls.map((u, i) => (
           <button key={u + i} onClick={() => setOpen(u)} className="mb-3 block w-full overflow-hidden rounded-xl">
-            <img src={u} alt={`${title} photo ${i + 1}`} loading="lazy" className="w-full object-cover transition duration-300 hover:scale-105" />
+            <img src={u} alt={`${title} photo ${i + 1}`} loading="lazy" className={`w-full object-cover transition duration-300 hover:scale-105 ${["aspect-[3/4]", "aspect-[4/3]", "aspect-square", "aspect-[2/3]", "aspect-[3/2]"][i % 5]}`} />
           </button>
         ))}
       </div>
@@ -453,6 +453,24 @@ function DetailCards({ items, kind }) {
   );
 }
 
+// One card per sport; each opens its own page.
+function SportCards({ items, slug }) {
+  if (!items.length) return null;
+  return (
+    <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((it) => (
+        <Link key={it.id} to={`/${slug}/${it.id}`} className="lift block overflow-hidden rounded-2xl bg-white/10 focus-visible:ring-2 focus-visible:ring-gold-400">
+          <img src={it.image_url || placeholder(600, 400, it.title, "16346b")} alt="" loading="lazy" onError={imgFallback(600, 400, it.title)} className="aspect-[3/2] w-full object-cover" />
+          <div className="p-4">
+            <h3 className="text-lg font-semibold">{it.title}</h3>
+            {it.subtitle && <p className="text-sm text-gold-400">{it.subtitle}</p>}
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 // Embedded tour / video (first item's link). YouTube links are converted to embeds; other URLs (360° tours etc.) are framed as-is.
 function Embed({ item }) {
   const url = item?.file_url && item.file_url !== "#" ? item.file_url : "";
@@ -649,9 +667,9 @@ export default function DynamicPage() {
         {L === "sports" && <InCharge page={page} />}
         {L === "leadership" && <LeaderMessages page={page} />}
         {L === "achievements" && <Achievements items={page.items} />}
-        {(L === "sports" || L === "leadership") && (
-          <DetailCards items={page.items} kind={L} />
-        )}
+        {L === "sports" && <SportCards items={page.items} slug={slug} />}
+        {L === "sports" && <MasonryGallery urls={parseGallery(page.gallery)} title={page.title} />}
+        {L === "leadership" && <DetailCards items={page.items} kind={L} />}
         {L === "downloads" && <Downloads items={page.items} />}
         {L === "contact" && <ContactSection />}
       </div>

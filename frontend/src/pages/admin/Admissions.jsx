@@ -25,8 +25,8 @@ export default function Admissions({ embedded = false }) {
   }, [toast]);
 
   const exportCsv = () => {
-    const head = ['#', 'Student Name', 'Parent Name', 'Email', 'Phone', 'DOB', 'Class', 'Submitted At'];
-    const lines = rows.map((r, i) => [i + 1, r.student_name, r.parent_name, r.email, r.phone, r.dob, r.class_applied, r.submitted_at].map(csvCell).join(','));
+    const head = ['#', 'Student Name', 'Parent Name', 'Email', 'Phone', 'DOB', 'Class', 'Relationship', 'State', 'City', 'Curriculum', 'Submitted At'];
+    const lines = rows.map((r, i) => [i + 1, r.student_name, r.parent_name, r.email, r.phone, r.dob, r.class_applied, r.relationship, r.state, r.city, r.curriculum, r.submitted_at].map(csvCell).join(','));
     const blob = new Blob(['﻿' + [head.map(csvCell).join(','), ...lines].join('\n')], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -62,6 +62,11 @@ export default function Admissions({ embedded = false }) {
           { key: 'email', label: 'Email' },
           { key: 'phone', label: 'Phone' },
           { key: 'class_applied', label: 'Class' },
+          { key: 'dob', label: 'DOB' },
+          { key: 'relationship', label: 'Relationship' },
+          { key: 'city', label: 'City' },
+          { key: 'state', label: 'State' },
+          { key: 'curriculum', label: 'Curriculum' },
           { key: 'submitted_at', label: 'Submitted At' },
         ]}
         actions={(row) => (

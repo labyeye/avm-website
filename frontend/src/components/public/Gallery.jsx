@@ -3,6 +3,8 @@ import { X } from 'lucide-react';
 import { getGallery } from '../../api/public';
 import { placeholder } from '../../api/assets';
 
+// Most uploads are the same landscape shape, so tiles are cropped to a repeating mix of heights (the popup shows the full photo).
+const SHAPES = ['aspect-[3/4]', 'aspect-[4/3]', 'aspect-square', 'aspect-[2/3]', 'aspect-[3/2]', 'aspect-[4/5]', 'aspect-[5/4]'];
 const HEIGHTS = { compact: 480, medium: 640, tall: 800 };
 const FADE = 'linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent)';
 
@@ -90,7 +92,7 @@ export default function Gallery({ heading, subheading, columns = '4', scroll = '
       aria-hidden={suffix ? 'true' : undefined}
       tabIndex={suffix ? -1 : 0}
     >
-      <img src={it.image_url} alt={suffix ? '' : it.caption || 'AVM photo'} loading="lazy" decoding="async" onError={onErr} className="block h-auto min-h-[8rem] w-full bg-navy-900 object-cover transition duration-500 group-hover:scale-105" />
+      <img src={it.image_url} alt={suffix ? '' : it.caption || 'AVM photo'} loading="lazy" decoding="async" onError={onErr} className={`block w-full bg-navy-900 object-cover ${SHAPES[items.indexOf(it) % SHAPES.length]} transition duration-500 group-hover:scale-105`} />
       {it.caption && (
         <span className="absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-black/80 to-transparent p-3 text-left text-xs transition group-hover:translate-y-0">{it.caption}</span>
       )}

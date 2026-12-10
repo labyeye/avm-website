@@ -49,7 +49,7 @@ export default function Events() {
                   <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-gold-500 px-3 py-1 text-xs font-semibold text-navy-950">
                     <CalendarDays size={13} /> {fmtDate(e.event_date)}
                   </span>
-                  <div className="absolute inset-x-0 bottom-0 translate-y-2 p-4 transition duration-300 group-hover:translate-y-0">
+                  <div className="keep-dark absolute inset-x-0 bottom-0 translate-y-2 p-4 transition duration-300 group-hover:translate-y-0">
                     <h3 className="text-lg font-semibold leading-snug">{e.title}</h3>
                     {e.location && <p className="mt-1 flex items-center gap-1 text-xs text-white/80"><MapPin size={12} /> {e.location}</p>}
                   </div>

@@ -120,7 +120,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 bg-navy-900/95 shadow-lg backdrop-blur">
       <div className="flex items-center justify-between gap-4 px-4 py-2 lg:px-8">
-        <Link to="/" onClick={close} className="flex min-w-0 shrink-0 items-center gap-3">
+        <Link to="/" onClick={close} className="flex min-w-0 shrink-0 items-center gap-3 xl:min-w-fit xl:flex-1">
           <img src={avmlogo} alt="Adarsh Vidya Mandir" className="h-11 w-11 rounded-full object-cover" />
           <span className="min-w-0 leading-tight 2xl:hidden">
             <span className="block truncate text-base font-bold tracking-wide text-white">AVM</span>
@@ -128,7 +128,7 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden flex-1 items-center justify-center gap-4 xl:flex 2xl:gap-6">
+        <nav className="hidden items-center justify-center gap-4 xl:flex 2xl:gap-6">
           {nav.map((item) => (
             <div key={item.label} className="group/item relative py-3">
               <NavLink to={item.to} end={item.to === '/'} className={(s) => `${linkCls(s)} flex items-center gap-1`}>
@@ -139,9 +139,12 @@ export default function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 2xl:flex">{badges}</div>
-        {portal && <a href={portal} target="_blank" rel="noopener noreferrer" className="hidden shrink-0 rounded-lg border border-gold-500/60 px-3 py-2 text-xs font-semibold text-gold-400 transition hover:bg-gold-500 hover:text-navy-950 xl:block">Parent Login</a>}
-        {showEnquire && <Link to="/admission/online-registration" className="hidden shrink-0 rounded-lg bg-gold-500 px-4 py-2 text-xs font-bold text-navy-950 transition hover:bg-gold-400 xl:block">Enquire Now</Link>}
+        {/* Same flex-1 as the logo, so the menu sits in the true center of the bar. */}
+        <div className="hidden flex-1 items-center justify-end gap-3 xl:flex">
+          <div className="hidden items-center gap-3 2xl:flex">{badges}</div>
+          {portal && <a href={portal} target="_blank" rel="noopener noreferrer" className="hidden shrink-0 rounded-lg border border-gold-500/60 px-3 py-2 text-xs font-semibold text-gold-400 transition hover:bg-gold-500 hover:text-navy-950 xl:block">Parent Login</a>}
+          {showEnquire && <Link to="/admission/online-registration" className="hidden shrink-0 rounded-lg bg-gold-500 px-4 py-2 text-xs font-bold text-navy-950 transition hover:bg-gold-400 xl:block">Enquire Now</Link>}
+        </div>
 
         <button className="xl:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open}>
           {open ? <X size={26} /> : <Menu size={26} />}

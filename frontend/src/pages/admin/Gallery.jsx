@@ -12,11 +12,11 @@ import { placeholder } from '../../api/assets';
 function GalleryForm({ value, onChange }) {
   const set = (k, v) => onChange({ ...value, [k]: v });
   return (
-    <div className="space-y-3">
-      <div><label className="label">Image</label><ImageUpload value={value.image_url} onChange={(u) => set('image_url', u)} /></div>
+    <div className="grid items-start gap-4 md:grid-cols-2">
+      <div className="md:col-span-2"><label className="label">Image</label><ImageUpload value={value.image_url} onChange={(u) => set('image_url', u)} /></div>
       <div><label className="label">Caption</label><input className="field" value={value.caption} onChange={(e) => set('caption', e.target.value)} /></div>
       <div><label className="label">Sort Order</label><input type="number" className="field" value={value.sort_order} onChange={(e) => set('sort_order', e.target.value)} /></div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!value.is_active} onChange={(e) => set('is_active', e.target.checked)} /> Active</label>
+      <label className="flex items-center gap-2 text-sm md:col-span-2"><input type="checkbox" checked={!!value.is_active} onChange={(e) => set('is_active', e.target.checked)} /> Active</label>
     </div>
   );
 }
@@ -154,7 +154,7 @@ export default function Gallery({ embedded = false }) {
         />
       )}
 
-      <Modal open={!!editing} title="Edit Gallery Item" onClose={() => setEditing(null)}>
+      <Modal open={!!editing} title="Edit Gallery Item" onClose={() => setEditing(null)} wide>
         {editing && (
           <form onSubmit={saveEdit}>
             <GalleryForm value={editing} onChange={setEditing} />

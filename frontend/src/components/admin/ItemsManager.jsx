@@ -39,7 +39,8 @@ const ASPECT = { slides: 16 / 9, achievements: 3 / 2, sports: 3 / 2, leadership:
 
 // Per-layout label overrides.
 const LAYOUT_LABELS = {
-  tabs: { title: { label: 'Tab name (e.g. Library)' }, image_url: { label: 'Photo', upload: true } },
+  faq: { title: { label: 'Question', required: true }, description: { label: 'Answer', textarea: true } },
+  tabs: { title: { label: 'Tab name (e.g. Library)' }, subtitle: { label: 'Icon (shown on the home page panel)', icon: true }, image_url: { label: 'Photo', upload: true } },
   profile: { title: { label: 'Name' }, subtitle: { label: 'Designation' }, image_url: { label: 'Photo', upload: true } },
   sports: { title: { label: 'Name (e.g. Cricket)' }, subtitle: { label: 'Short tagline' }, description: { label: 'About this sport / activity', textarea: true }, image_url: { label: 'Card photo', upload: true } },
   achievements: { title: { label: 'Achievement (e.g. State Level Gold — Kabaddi)' }, subtitle: { label: 'Year / Level (e.g. 2026 · State)' }, description: { label: 'Details', textarea: true }, image_url: { label: 'Photo', upload: true } },
@@ -49,9 +50,10 @@ const LAYOUT_LABELS = {
 
 // Which fields each page layout needs.
 export const FIELDS_BY_LAYOUT = {
+  faq: ['title', 'description', 'sort_order'],
   items: ['title', 'subtitle', 'image_url', 'sort_order'],
   profile: ['title', 'subtitle', 'image_url'],
-  tabs: ['title', 'description', 'image_url', 'sort_order'],
+  tabs: ['title', 'subtitle', 'description', 'image_url', 'sort_order'],
   embed: ['title', 'file_url'],
   slides: ['title', 'subtitle', 'image_url', 'sort_order'],
   sports: ['title', 'subtitle', 'description', 'image_url', 'captain', 'captain_photo_url', 'captain_message', 'incharge', 'incharge_photo_url', 'team_photo_url', 'gallery', 'sort_order'],
@@ -99,7 +101,8 @@ export default function ItemsManager({ slug, layout = 'cards' }) {
           ...(layout === 'items' ? [{ key: 'icon', label: 'Icon', render: (r) => { const I = iconByName(r.subtitle); return r.image_url ? <img src={r.image_url} alt="" className="h-8 w-8 object-contain" /> : <I size={24} className="text-slate-700" />; } }] : []),
           ...(layout !== 'items' && fields.includes('image_url') ? [{ key: 'image_url', label: 'Image', render: (r) => r.image_url ? <img src={r.image_url} alt="" className="h-10 w-14 rounded object-cover" /> : '–' }] : []),
           { key: 'title', label: 'Title' },
-          ...(layout !== 'items' && fields.includes('subtitle') ? [{ key: 'subtitle', label: 'Subtitle' }] : []),
+          ...(layout === 'tabs' ? [{ key: 'subtitle', label: 'Icon', render: (r) => { if (!ICONS[r.subtitle]) return 'Automatic'; const I = ICONS[r.subtitle]; return <I size={22} className="text-slate-700" />; } }] : []),
+          ...(layout !== 'items' && layout !== 'tabs' && fields.includes('subtitle') ? [{ key: 'subtitle', label: 'Subtitle' }] : []),
           ...(layout === 'downloads' ? [{ key: 'file_url', label: 'File', render: (r) => r.file_url && r.file_url !== '#'
             ? <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">Uploaded</span>
             : <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">Missing</span> }] : []),
@@ -118,11 +121,11 @@ export default function ItemsManager({ slug, layout = 'cards' }) {
 
       <Modal open={!!form} title={form?.id ? 'Edit Item' : 'Add Item'} onClose={() => setForm(null)} wide>
         {form && (
-          <form onSubmit={save} className="space-y-3">
+          <form onSubmit={save} className="grid items-start gap-4 md:grid-cols-2">
             {fields.map((k) => {
               const f = layout === 'slides' ? { ...ALL[k], ...SLIDE_LABELS[k] } : layout === 'items' ? { ...ALL[k], ...ICON_LABELS[k] } : { ...ALL[k], ...LAYOUT_LABELS[layout]?.[k] };
               return (
-                <div key={k}>
+                <div key={k} className={f.textarea || f.gallery || f.icon || f.file ? 'md:col-span-2' : ''}>
                   <label className="label">{f.label}</label>
                   {f.icon
                     ? (
@@ -147,8 +150,8 @@ export default function ItemsManager({ slug, layout = 'cards' }) {
                 </div>
               );
             })}
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!form.is_active} onChange={(e) => set('is_active', e.target.checked)} /> Active</label>
-            <div className="flex justify-end gap-2 pt-2">
+            <label className="flex items-center gap-2 text-sm md:col-span-2"><input type="checkbox" checked={!!form.is_active} onChange={(e) => set('is_active', e.target.checked)} /> Active</label>
+            <div className="flex justify-end gap-2 pt-2 md:col-span-2">
               <button type="button" className="btn-ghost" onClick={() => setForm(null)}>Cancel</button>
               <button className="btn-gold">Save</button>
             </div>

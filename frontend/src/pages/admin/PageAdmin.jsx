@@ -14,7 +14,7 @@ import { errorMessage } from '../../api/axiosInstance';
 
 // What the items tab is called for each page.
 const ITEM_LABEL = {
-  sports: 'Sports / Activities', achievements: 'Achievements', leadership: 'Students', profile: 'Person', embed: 'Tour / Video', tabs: 'Facilities (tabs)',
+  sports: 'Sports cards', achievements: 'Achievements', leadership: 'Students', profile: 'Person', embed: 'Tour / Video', tabs: 'Facilities (tabs)',
   academics: 'Programmes', 'sports-and-activities': 'Activities', pastoral: 'Programmes',
   'governing-body': 'Members', alumni: 'Alumni', downloads: 'Files', 'public-disclosure': 'Documents',
 };
@@ -37,7 +37,8 @@ function buildTabs(slug, layout) {
     tabs.push({ id: 'items', label: ITEM_LABEL[slug] || ITEM_LABEL[layout] || 'Items', render: () => <ItemsManager slug={slug} layout={layout} /> });
   }
   if (layout === 'sports') {
-    tabs.splice(2, 0, { id: 'incharge', label: 'In-charge Message', render: () => <PageForm slug={slug} fields={['incharge_message']} /> });
+    tabs.splice(2, 0, { id: 'incharge', label: 'PT Teacher Message', render: () => <PageForm slug={slug} fields={['incharge_message']} /> });
+    tabs.push({ id: 'photos', label: 'Photo Grid', render: () => <PageForm slug={slug} fields={['gallery']} /> });
   }
   if (layout === 'leadership') {
     tabs.splice(2, 0, { id: 'messages', label: 'Leader Messages & Team Photo', render: () => <PageForm slug={slug} fields={['leaders']} /> });
@@ -82,7 +83,7 @@ export default function PageAdmin() {
           <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
             {tabs.map((t) => (
               <button key={t.id} onClick={() => setTab(t.id)}
-                className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${current.id === t.id ? 'font-semibold text-navy-900 [box-shadow:var(--inset)]' : 'bg-white text-slate-600 hover:text-navy-950'}`}>
+                className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${current.id === t.id ? 'bg-slate-100 font-semibold text-navy-900' : 'bg-white text-slate-600 hover:text-navy-950'}`}>
                 {t.label}
               </button>
             ))}

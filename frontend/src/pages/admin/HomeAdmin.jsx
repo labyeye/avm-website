@@ -49,6 +49,11 @@ const TABS = [
     </div>) },
   { id: 'admission', label: 'Admission Form', render: () => (
     <SettingsFields fields={[{ key: 'admission_heading', label: 'Heading' }, { key: 'admission_subheading', label: 'Subheading' }]} />) },
+  { id: 'faq', label: 'FAQ', render: () => (
+    <div className="space-y-6">
+      <PageForm slug="home-faq" fields={['title', 'subtitle']} />
+      <ItemsManager slug="home-faq" layout="faq" />
+    </div>) },
   { id: 'testimonials', label: 'Testimonials', render: () => (
     <div className="space-y-6">
       <SettingsFields fields={[{ key: 'testimonials_heading', label: 'Heading' }, { key: 'testimonials_subheading', label: 'Subheading' }]} />
@@ -64,7 +69,7 @@ export default function HomeAdmin() {
       <div className="mb-5 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
         {TABS.map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)}
-            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${tab === t.id ? 'font-semibold text-navy-900 [box-shadow:var(--inset)]' : 'bg-white text-slate-600 hover:text-navy-950'}`}>
+            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${tab === t.id ? 'bg-slate-100 font-semibold text-navy-900' : 'bg-white text-slate-600 hover:text-navy-950'}`}>
             {t.label}
           </button>
         ))}

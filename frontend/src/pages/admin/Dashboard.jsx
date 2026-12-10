@@ -63,7 +63,7 @@ export default function Dashboard() {
           <ul className="overflow-hidden rounded-2xl bg-white">
             {LINKS.map(({ to, label, icon: Icon }) => (
               <li key={to} className="border-t border-navy-950/10 first:border-t-0">
-                <Link to={to} className="group flex h-12 items-center gap-3 px-4 text-sm font-medium transition-shadow duration-200 hover:[box-shadow:var(--inset)]">
+                <Link to={to} className="group flex h-12 items-center gap-3 px-4 text-sm font-medium transition-colors hover:bg-slate-50">
                   <Icon size={16} strokeWidth={1.5} className="text-slate-600 group-hover:text-navy-950" />
                   <span className="flex-1">{label}</span>
                   <ChevronRight size={14} className="text-slate-500 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-navy-950" />
