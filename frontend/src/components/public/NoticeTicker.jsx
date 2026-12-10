@@ -10,8 +10,6 @@ export default function NoticeTicker() {
   }, []);
 
   if (!notices.length) return null;
-  // Duplicate the list so the -50% translate loops seamlessly.
-  const loop = [...notices, ...notices];
 
   return (
     <div className="flex items-center overflow-hidden bg-gold-500 text-navy-950" aria-label="Notices">
@@ -19,9 +17,9 @@ export default function NoticeTicker() {
         <Megaphone size={14} /> Notices
       </div>
       <div className="flex-1 overflow-hidden">
-        <div className="flex w-max animate-marquee whitespace-nowrap hover:[animation-play-state:paused]">
-          {loop.map((n, i) => (
-            <span key={`${n.id}-${i}`} className="px-8 py-2 text-sm font-medium">• {n.title}</span>
+        <div className="relative flex w-max animate-ticker whitespace-nowrap hover:[animation-play-state:paused]">
+          {notices.map((n) => (
+            <span key={n.id} className="px-8 py-2 text-sm font-medium">• {n.title}</span>
           ))}
         </div>
       </div>
