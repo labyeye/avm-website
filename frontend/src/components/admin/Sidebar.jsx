@@ -7,7 +7,7 @@ import avmlogo from '../../assets/logo-256.png';
 import { NAV as SITE_NAV } from '../../api/navConfig';
 
 // Every public page gets its own tabbed editor at /admin/pages/<slug> (Home has /admin/home); nested pages expand under their parent.
-const toAdmin = (to) => (to === '/' ? '/admin/home' : to === '/events' ? '/admin/events' : `/admin/pages/${to.slice(1)}`);
+const toAdmin = (to) => (to === '/' ? '/admin/home' : to === '/events' ? '/admin/events' : to === '/transfer-certificate' ? '/admin/tc' : `/admin/pages/${to.slice(1)}`);
 const ICON_BY_PATH = {
   '/': Home, '/about-us': Info, '/admission': UserPlus, '/academics': BookOpen, '/sports-and-activities': Trophy,
   '/pastoral': Flag, '/public-disclosure': FileCheck, '/alumni': GraduationCap, '/contact-us': Phone,

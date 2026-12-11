@@ -26,7 +26,7 @@ export const NAV = [
       ['Online Registration', 'online-registration'],
       ['Age Criteria', 'age-criteria'],
       ['Fee Structure', 'fee-structure'],
-    ]),
+    ]).concat([{ label: 'Transfer Certificate', to: '/transfer-certificate' }]),
   },
   {
     label: 'Academics', to: '/academics',
@@ -34,6 +34,7 @@ export const NAV = [
       ['Curriculum', 'curriculum'],
       ['Approach to Learning', 'approach-to-learning'],
       ['Facilities', 'facilities'],
+      ['Faculty', 'faculty'],
     ]),
   },
   {

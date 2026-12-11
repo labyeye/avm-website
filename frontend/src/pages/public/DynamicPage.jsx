@@ -317,6 +317,29 @@ function LeaderMessages({ page }) {
   );
 }
 
+// Faculty grouped under subject headings; each card opens the teacher's own page.
+function Faculty({ items }) {
+  if (!items.length) return <p className="mt-10 text-center text-white/70">Faculty details coming soon.</p>;
+  const groups = {};
+  items.forEach((it) => { (groups[it.subtitle?.trim() || "Other"] ||= []).push(it); });
+  return Object.entries(groups).map(([subject, teachers]) => (
+    <section key={subject} className="mt-10">
+      <h2 className="border-b border-white/15 pb-2 text-2xl font-bold">{subject}</h2>
+      <div className="mt-5 grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
+        {teachers.map((t) => (
+          <Link key={t.id} to={`/academics/faculty/${t.id}`} className="lift block overflow-hidden rounded-2xl bg-white/10 focus-visible:ring-2 focus-visible:ring-gold-400">
+            <img src={t.image_url || placeholder(400, 500, "Photo", "16346b")} alt="" loading="lazy" onError={imgFallback(400, 500, "Photo")} className="aspect-[4/5] w-full object-cover object-top" />
+            <div className="p-4">
+              <h3 className="font-semibold">{t.title}</h3>
+              {t.qualification && <p className="text-sm text-gold-400">{t.qualification}</p>}
+            </div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  ));
+}
+
 // Achievements: photo cards with year/level badge.
 function Achievements({ items }) {
   if (!items.length) return <p className="mt-10 text-center text-white/70">Achievements coming soon.</p>;
@@ -708,6 +731,7 @@ export default function DynamicPage() {
         {L === "sports" && <SportCards items={page.items} slug={slug} />}
         {L === "sports" && <MasonryGallery urls={parseGallery(page.gallery)} title={page.title} />}
         {L === "downloads" && <Downloads items={page.items} />}
+        {L === "faculty" && <Faculty items={page.items} />}
         {L === "contact" && <ContactSection />}
       </div>
       {heroZoom && (

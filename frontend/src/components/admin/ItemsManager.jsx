@@ -24,6 +24,9 @@ const ALL = {
   team_photo_url: { label: 'Team photo', upload: true },
   file_url: { label: 'Document (PDF)', file: true },
   sort_order: { label: 'Sort Order', type: 'number' },
+  qualification: { label: 'Qualification (e.g. M.Sc., B.Ed.)' },
+  experience: { label: 'Teaching experience (e.g. 8 years)' },
+  achievements: { label: 'Achievements (one per line)', textarea: true },
 };
 
 const SLIDE_LABELS = { title: { label: 'Slide Heading' }, subtitle: { label: 'Slide Sub-text' }, image_url: { label: 'Slide Image', upload: true } };
@@ -35,10 +38,11 @@ const ICON_LABELS = {
 };
 
 // Recommended crop shape for each layout's image.
-const ASPECT = { slides: 16 / 9, achievements: 3 / 2, sports: 3 / 2, leadership: 1, cards: 3 / 2, tabs: 3 / 2, members: 1, profile: 1, items: 1 };
+const ASPECT = { faculty: 4 / 5, slides: 16 / 9, achievements: 3 / 2, sports: 3 / 2, leadership: 1, cards: 3 / 2, tabs: 3 / 2, members: 1, profile: 1, items: 1 };
 
 // Per-layout label overrides.
 const LAYOUT_LABELS = {
+  faculty: { title: { label: 'Teacher name', required: true }, subtitle: { label: 'Subject (teachers are grouped by this, e.g. Mathematics)' }, description: { label: 'About (optional)', textarea: true }, image_url: { label: 'Photo', upload: true } },
   faq: { title: { label: 'Question', required: true }, description: { label: 'Answer', textarea: true } },
   tabs: { title: { label: 'Tab name (e.g. Library)' }, subtitle: { label: 'Icon (shown on the home page panel)', icon: true }, image_url: { label: 'Photo', upload: true } },
   profile: { title: { label: 'Name' }, subtitle: { label: 'Designation' }, image_url: { label: 'Photo', upload: true } },
@@ -50,6 +54,7 @@ const LAYOUT_LABELS = {
 
 // Which fields each page layout needs.
 export const FIELDS_BY_LAYOUT = {
+  faculty: ['title', 'subtitle', 'qualification', 'experience', 'image_url', 'achievements', 'description', 'sort_order'],
   faq: ['title', 'description', 'sort_order'],
   items: ['title', 'subtitle', 'image_url', 'sort_order'],
   profile: ['title', 'subtitle', 'image_url'],
@@ -67,7 +72,7 @@ export const FIELDS_BY_LAYOUT = {
 export default function ItemsManager({ slug, layout = 'cards' }) {
   const toast = useToast();
   const fields = FIELDS_BY_LAYOUT[layout] || FIELDS_BY_LAYOUT.cards;
-  const blank = () => ({ page_slug: slug, title: '', subtitle: '', description: '', captain: '', captain_message: '', gallery: '', incharge: '', captain_photo_url: '', incharge_photo_url: '', team_photo_url: '', image_url: '', file_url: '', sort_order: 0, is_active: true });
+  const blank = () => ({ page_slug: slug, title: '', subtitle: '', description: '', captain: '', captain_message: '', gallery: '', incharge: '', captain_photo_url: '', incharge_photo_url: '', team_photo_url: '', image_url: '', file_url: '', qualification: '', experience: '', achievements: '', sort_order: 0, is_active: true });
   const [rows, setRows] = useState([]);
   const [form, setForm] = useState(null);
   const [deleting, setDeleting] = useState(null);

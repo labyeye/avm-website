@@ -6,6 +6,8 @@ import Live from './pages/public/Live';
 import Events from './pages/public/Events';
 import EventDetail from './pages/public/EventDetail';
 import SportDetail from './pages/public/SportDetail';
+import FacultyDetail from './pages/public/FacultyDetail';
+import TransferCertificate from './pages/public/TransferCertificate';
 import ProtectedRoute from './components/admin/ProtectedRoute';
 
 // Admin bundle is split from the public site.
@@ -21,6 +23,7 @@ const PageAdmin = lazy(() => import('./pages/admin/PageAdmin'));
 const Messages = lazy(() => import('./pages/admin/Messages'));
 const EventsAdmin = lazy(() => import('./pages/admin/EventsAdmin'));
 const LiveAdmin = lazy(() => import('./pages/admin/LiveAdmin'));
+const TcAdmin = lazy(() => import('./pages/admin/TcAdmin'));
 
 const guard = (el) => <ProtectedRoute>{el}</ProtectedRoute>;
 
@@ -31,7 +34,10 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/about-us/why-avm" element={<Navigate to="/" replace />} />
         <Route path="/sports-and-activities/:group/:itemId" element={<SportDetail />} />
+        <Route path="/academics/faculty/:itemId" element={<FacultyDetail />} />
         <Route path="/live" element={<Live />} />
+        <Route path="/transfer-certificate" element={<TransferCertificate />} />
+        <Route path="/admin/tc" element={guard(<TcAdmin />)} />
         <Route path="/events" element={<Events />} />
         <Route path="/events/:id" element={<EventDetail />} />
         <Route path="/admin/events" element={guard(<EventsAdmin />)} />

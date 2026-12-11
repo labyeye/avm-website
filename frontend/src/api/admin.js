@@ -61,6 +61,7 @@ export const uploadFile = (file) => {
 };
 
 export const eventsApi = crud('events');
+export const tcApi = crud('tc');
 export const eventMediaApi = {
   list: (event_id) => data(api.get(`${A}/event_media.php`, { params: { event_id } })),
   create: (body) => data(api.post(`${A}/event_media.php`, body)),

@@ -9,6 +9,8 @@ export const getNotices = () => data(api.get(`${P}/notices.php`));
 export const getSettings = () => data(api.get(`${P}/settings.php`));
 export const getCaptcha = () => data(api.get(`${P}/captcha.php`));
 export const submitAdmission = (body) => data(api.post(`${P}/admissions.php`, body));
+export const applyTc = (body) => data(api.post(`${P}/tc_apply.php`, body));
+export const lookupTc = (body) => data(api.post(`${P}/tc_lookup.php`, body));
 export const downloadUrl = (id) => `${api.defaults.baseURL}${P}/download.php?id=${id}`;
 export const downloadPageUrl = (slug) => `${api.defaults.baseURL}${P}/download.php?page=${encodeURIComponent(slug)}`;
 export const getPage = (slug) => data(api.get(`${P}/pages.php`, { params: { slug } }));

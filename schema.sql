@@ -462,3 +462,31 @@ SELECT * FROM (
   UNION ALL SELECT 'home-faq', 'How can I contact the school?', 'Call +91 9430051629 or email avm.smfp@gmail.com.', 6
 ) AS seed
 WHERE NOT EXISTS (SELECT 1 FROM page_items WHERE page_slug = 'home-faq');
+
+-- Transfer Certificate applications, status tracking and verification. Safe to re-run.
+CREATE TABLE IF NOT EXISTS tc_requests (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  application_no VARCHAR(20) NOT NULL UNIQUE,
+  student_name VARCHAR(150) NOT NULL,
+  parent_name VARCHAR(150) NOT NULL DEFAULT '',
+  admission_no VARCHAR(50) NOT NULL DEFAULT '',
+  class_name VARCHAR(30) NOT NULL DEFAULT '',
+  dob DATE NOT NULL,
+  phone VARCHAR(30) NOT NULL DEFAULT '',
+  email VARCHAR(150) NOT NULL DEFAULT '',
+  reason VARCHAR(500) NOT NULL DEFAULT '',
+  status ENUM('pending','processing','approved','issued','rejected') NOT NULL DEFAULT 'pending',
+  remarks VARCHAR(500) NOT NULL DEFAULT '',
+  tc_number VARCHAR(50) NULL UNIQUE,
+  issue_date DATE NULL,
+  file_url VARCHAR(500) NOT NULL DEFAULT '',
+  submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- Faculty page under Academics, with a detail page per teacher. Safe to re-run.
+SET @s := IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'page_items' AND column_name = 'qualification') = 0,
+  'ALTER TABLE page_items ADD COLUMN qualification VARCHAR(300) NOT NULL DEFAULT '''', ADD COLUMN experience VARCHAR(100) NOT NULL DEFAULT '''', ADD COLUMN achievements TEXT', 'SELECT 1');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+INSERT INTO pages (slug, title, subtitle, body, layout) VALUES ('academics/faculty', 'Our Faculty', 'Meet our teachers', '', 'faculty')
+  ON DUPLICATE KEY UPDATE slug = slug;
