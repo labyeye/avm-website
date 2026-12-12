@@ -336,7 +336,7 @@ function Faculty({ items }) {
           </button>
         ))}
       </div>
-      <div className="grid flex-1 grid-cols-3 content-start gap-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7">
+      <div className="grid flex-1 grid-cols-3 content-start gap-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
         {shown.map((t) => (
           <Link key={t.id} to={`/academics/faculty/${t.id}`} className="lift block overflow-hidden rounded-xl bg-white/10 text-center focus-visible:ring-2 focus-visible:ring-gold-400">
             <img src={t.image_url || placeholder(300, 300, "Photo", "16346b")} alt="" loading="lazy" onError={imgFallback(300, 300, "Photo")} className="aspect-square w-full object-cover object-top" />
