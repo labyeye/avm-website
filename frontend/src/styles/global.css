@@ -39,5 +39,5 @@ body { @apply font-sans text-white bg-navy-700 antialiased; }
 
 /* Public site buttons: a clear colour change on hover (admin panel keeps its own styles). */
 :is(button, a):not(.admin *) { transition-property: color, background-color, border-color, box-shadow, transform, opacity; transition-duration: .25s; }
-:is(.btn-gold, button[class~="bg-gold-500"], a[class~="bg-gold-500"]):not(.admin *):not(:disabled):hover { background-color: #c0262d; color: #fff; }
-:is(button[class~="bg-navy-950"], .btn-ghost):not(.admin *):not(:disabled):hover { background-color: #c9a24a; border-color: #c9a24a; color: #0f2347; }
+:is(.btn-gold, button[class~="bg-gold-500"], a[class~="bg-gold-500"]):not(.admin *):not(:disabled):hover { background-color: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+:is(button[class~="bg-navy-950"], .btn-ghost):not(.admin *):not(:disabled):hover { background-color: #1d4ed8; border-color: #1d4ed8; color: #fff; }

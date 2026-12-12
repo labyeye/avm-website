@@ -6,6 +6,7 @@ import Live from './pages/public/Live';
 import Events from './pages/public/Events';
 import EventDetail from './pages/public/EventDetail';
 import SportDetail from './pages/public/SportDetail';
+import CommitteeDetail from './pages/public/CommitteeDetail';
 import FacultyDetail from './pages/public/FacultyDetail';
 import TransferCertificate from './pages/public/TransferCertificate';
 import ProtectedRoute from './components/admin/ProtectedRoute';
@@ -35,6 +36,9 @@ export default function App() {
         <Route path="/about-us/why-avm" element={<Navigate to="/" replace />} />
         <Route path="/sports-and-activities/:group/:itemId" element={<SportDetail />} />
         <Route path="/academics/faculty/:itemId" element={<FacultyDetail />} />
+        <Route path="/about-us/vice-principals-message" element={<Navigate to="/about-us/principals-welcome" replace />} />
+        <Route path="/about-us/working-committee/:itemId" element={<CommitteeDetail />} />
+        <Route path="/admission/age-criteria" element={<Navigate to="/admission/procedure" replace />} />
         <Route path="/live" element={<Live />} />
         <Route path="/transfer-certificate" element={<TransferCertificate />} />
         <Route path="/admin/tc" element={guard(<TcAdmin />)} />

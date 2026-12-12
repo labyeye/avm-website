@@ -17,9 +17,12 @@ export default function SiteLayout({ children }) {
   useSectionAnimation(pathname);
   return (
     <>
-      <Navbar />
-      <NoticeTicker />
-      <AdmissionBanner text={settings.admission_banner} />
+      {/* Menu, notices and admissions strip stay on screen together while scrolling. */}
+      <div className="sticky top-0 z-40">
+        <Navbar />
+        <NoticeTicker />
+        <AdmissionBanner text={settings.admission_banner} />
+      </div>
       <main className="theme-light">{children}</main>
       <FloatingActions settings={settings} />
       {settings.admission_button_visible === 'true' && <AdmissionsOpenButton />}

@@ -7,6 +7,8 @@ import ContactSection from "../../components/public/ContactSection";
 import AdmissionForm from "../../components/public/AdmissionForm";
 import Reveal from "../../components/public/Reveal";
 import WhyAVM from "../../components/public/WhyAVM";
+import ProcessSteps from "../../components/public/ProcessSteps";
+import AboutStory from "../../components/public/AboutStory";
 import FacilityTabs from "../../components/public/FacilityTabs";
 import Testimonials, { youtubeId } from "../../components/public/Testimonials";
 import ZoomImage, { Lightbox } from "../../components/public/ZoomImage";
@@ -130,6 +132,23 @@ function Members({ items }) {
   );
 }
 
+// Working Committee: compact cards like Faculty; each opens the member's own page with their message.
+function Committee({ items }) {
+  return (
+    <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
+      {items.map((m) => (
+        <Link key={m.id} to={`/about-us/working-committee/${m.id}`} className="lift block overflow-hidden rounded-xl bg-white/10 text-center focus-visible:ring-2 focus-visible:ring-gold-400">
+          <img src={m.image_url || placeholder(300, 300, "Photo", "16346b")} alt="" loading="lazy" onError={imgFallback(300, 300, "Photo")} className="aspect-square w-full object-cover object-top" />
+          <div className="p-2">
+            <h3 className="text-xs font-semibold leading-snug sm:text-sm">{m.title}</h3>
+            {m.subtitle && <p className="mt-0.5 text-[11px] leading-snug text-gold-400 sm:text-xs">{m.subtitle}</p>}
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 function Downloads({ items }) {
   return (
     <div className="mt-10 overflow-hidden rounded-2xl bg-white/10">
@@ -176,34 +195,52 @@ function Downloads({ items }) {
 }
 
 // One featured person (first item): portrait + role beside the page text. Used for messages from the Principal / Founder.
-function Profile({ person, image, body }) {
+function Profile({ person, image, body, flip = false }) {
   // Photo: the page's own image (Header tab) wins; the Person item's photo is the fallback.
   const photo = image || person?.image_url;
   return (
-    <div className={`grid gap-10 ${photo || person ? "md:grid-cols-[290px_1fr]" : ""}`}>
+    <div className={`grid gap-10 md:items-start ${!(photo || person) ? "" : flip ? "md:grid-cols-[1fr_360px] lg:grid-cols-[1fr_440px]" : "md:grid-cols-[360px_1fr] lg:grid-cols-[440px_1fr]"}`}>
       {(photo || person) && (
-        <Reveal from="left">
-          <div className="lift rounded-2xl p-5 text-center">
+        <div className={flip ? "md:order-2" : ""}>
+        <Reveal from={flip ? "right" : "left"}>
+          <div className="lift mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-white/10 text-center shadow-xl">
             <ZoomImage
               src={photo || placeholder(400, 400, "Photo", "16346b")}
               alt={person?.title || "Photo"}
               onError={imgFallback(400, 400, "Photo")}
-              className="mx-auto aspect-square w-full rounded-full object-cover object-top"
+              className="aspect-[4/5] w-full object-cover"
             />
-            {person?.title && <h3 className="mt-4 text-lg font-semibold">{person.title}</h3>}
-            {person?.subtitle && (
-              <p className="text-sm text-gold-400">{person.subtitle}</p>
+            {(person?.title || person?.subtitle) && (
+              <div className="border-t-4 border-gold-500 px-5 py-4">
+                {person.title && <h3 className="text-xl font-bold">{person.title}</h3>}
+                {person.subtitle && <p className="mt-1 text-sm text-gold-400">{person.subtitle}</p>}
+              </div>
             )}
           </div>
         </Reveal>
+        </div>
       )}
-      <Reveal from="right">
+      <Reveal from={flip ? "left" : "right"}>
         <RichText text={body} className="text-[14px] text-justify" />
       </Reveal>
     </div>
   );
 }
 
+
+// Welcome Message: the Principal's page followed by the Vice Principal's (each is still edited on its own in admin).
+const WELCOME = "about-us/principals-welcome";
+function ViceMessage() {
+  const [page, setPage] = useState(null);
+  useEffect(() => { getPage("about-us/vice-principals-message").then(setPage).catch(() => setPage(null)); }, []);
+  if (!page || (!page.body && !page.image_url && !page.items[0]?.image_url)) return null;
+  return (
+    <div className="mt-14 border-t border-white/15 pt-14">
+      <h2 className="mb-8 text-2xl font-bold md:text-3xl">{page.title}</h2>
+      <Profile person={page.items[0]} image={page.image_url} body={page.body} flip />
+    </div>
+  );
+}
 
 export const parseGallery = (v) => {
   try {
@@ -370,6 +407,19 @@ function Achievements({ items }) {
           </article>
         </Reveal>
       ))}
+    </div>
+  );
+}
+
+// Sports Overview shows the entries of the Achievements page, so they are only entered once.
+function AchievementsSection() {
+  const [page, setPage] = useState(null);
+  useEffect(() => { getPage("sports-and-activities/achievements").then(setPage).catch(() => setPage(null)); }, []);
+  if (!page) return null;
+  return (
+    <div className="mt-14">
+      <h2 className="text-center text-2xl font-bold md:text-3xl">{page.title}</h2>
+      <Achievements items={page.items} />
     </div>
   );
 }
@@ -668,7 +718,7 @@ export default function DynamicPage() {
         <div className="relative px-4 pb-6 md:px-10 lg:px-20">
           <Breadcrumb path={`/${slug}`} />
           <Reveal from="left" distance={160}>
-            <h1 className="text-3xl font-bold md:text-5xl">{page.title}</h1>
+            <h1 className="text-3xl font-bold md:text-5xl">{slug === WELCOME ? "Welcome Message" : page.title}</h1>
           </Reveal>
           {page.subtitle && (
             <Reveal from="right" distance={160} delay={120}>
@@ -680,8 +730,16 @@ export default function DynamicPage() {
 
       {L === "why-avm" && <WhyAVM />}
       <div className={`section mx-auto max-w-9xl  bg-navy-700 ${L === "why-avm" ? "hidden" : ""}`}>
-        {L === "profile" ? (
-          <Profile person={page.items[0]} image={page.image_url} body={page.body} />
+        {L === "sports" && <div className="mb-10"><InCharge page={page} /></div>}
+        {L === "process" && <div className="mb-12"><ProcessSteps items={page.items} /></div>}
+        {slug === "about-us/about-avm" ? (
+          <AboutStory body={page.body} image={page.image_url} title={page.title} />
+        ) : L === "profile" ? (
+          <>
+            {slug === WELCOME && <h2 className="mb-8 text-2xl font-bold md:text-3xl">{page.title}</h2>}
+            <Profile person={page.items[0]} image={page.image_url} body={page.body} />
+            {slug === WELCOME && <ViceMessage />}
+          </>
         ) : (
           <div
             className={
@@ -735,11 +793,11 @@ export default function DynamicPage() {
             <FacilityTabs items={page.items} />
           </Reveal>
         )}
-        {L === "members" && <Members items={page.items} />}
-        {L === "sports" && <InCharge page={page} />}
+        {L === "members" && (slug === "about-us/working-committee" ? <Committee items={page.items} /> : <Members items={page.items} />)}
         {L === "leadership" && <LeaderMessages page={page} />}
         {L === "achievements" && <Achievements items={page.items} />}
         {L === "sports" && <SportCards items={page.items} slug={slug} />}
+        {slug === "sports-and-activities/sports-overview" && <AchievementsSection />}
         {L === "sports" && <MasonryGallery urls={parseGallery(page.gallery)} title={page.title} />}
         {L === "downloads" && <Downloads items={page.items} />}
         {L === "faculty" && <Faculty items={page.items} />}

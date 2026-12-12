@@ -25,6 +25,7 @@ function MenuLink({ item, className, children }) {
 
 // Items marked `dynamicFrom` get their dropdown from that CMS page's items (e.g. Public Disclosure documents).
 const dynamicCache = {};
+const MENU = NAV.map((i) => (i.children ? { ...i, children: i.children.filter((c) => !c.hidden) } : i));
 function useNav() {
   const [, bump] = useState(0);
   useEffect(() => {
@@ -44,7 +45,7 @@ function useNav() {
     });
   }, []);
   const live = useLive();
-  const items = NAV.map((i) => (i.dynamicFrom && dynamicCache[i.dynamicFrom]?.length ? { ...i, children: dynamicCache[i.dynamicFrom] } : i));
+  const items = MENU.map((i) => (i.dynamicFrom && dynamicCache[i.dynamicFrom]?.length ? { ...i, children: dynamicCache[i.dynamicFrom] } : i));
   // Red LIVE entry right after Contact Us while a stream is on.
   return live.active ? [...items, { label: 'Live', to: '/live', live: true }] : items;
 }
@@ -118,7 +119,7 @@ export default function Navbar() {
   );
 
   return (
-    <header className="sticky top-0 z-40 bg-navy-900/95 shadow-lg backdrop-blur">
+    <header className="relative z-10 bg-navy-900/95 shadow-lg backdrop-blur">
       <div className="flex items-center justify-between gap-4 px-4 py-2 lg:px-8">
         <Link to="/" onClick={close} className="flex min-w-0 shrink-0 items-center gap-3 xl:min-w-fit xl:flex-1">
           <img src={avmlogo} alt="Adarsh Vidya Mandir" className="h-11 w-11 rounded-full object-cover" />
@@ -157,7 +158,7 @@ export default function Navbar() {
         className={`grid transition-[grid-template-rows,visibility] duration-300 ease-out xl:hidden ${open ? 'visible grid-rows-[1fr]' : 'invisible grid-rows-[0fr]'}`}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className={`max-h-[80vh] overflow-y-auto border-t border-white/10 bg-navy-900 px-4 pb-4 transition duration-300 ease-out ${open ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0'}`}>
+          <div className={`max-h-[calc(100dvh-11rem)] overflow-y-auto border-t border-white/10 bg-navy-900 px-4 pb-4 transition duration-300 ease-out ${open ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0'}`}>
             {nav.map((item) => <MobileItem key={item.label} item={item} close={close} />)}
             {portal && <a href={portal} target="_blank" rel="noopener noreferrer" className="mt-3 block rounded-lg border border-gold-500/60 py-3 text-center text-sm font-semibold text-gold-400">Parent Login</a>}
             {showEnquire && <Link to="/admission/online-registration" onClick={close} className="mt-3 block rounded-lg bg-gold-500 py-3 text-center text-sm font-bold text-navy-950">Enquire Now</Link>}

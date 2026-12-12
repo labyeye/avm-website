@@ -11,20 +11,24 @@ export const NAV = [
   { label: 'Home', to: '/' },
   {
     label: 'About Us', to: '/about-us',
+    // `adminLabel`: name in the admin sidebar. `hidden`: editable in admin, but not in the website menu.
     children: sub('about-us', [
       ['About AVM', 'about-avm'],
-      ["Principal's Welcome", 'principals-welcome'],
+      ['Welcome Message', 'principals-welcome'],
       ["Vice Principal's Message", 'vice-principals-message'],
       ['Virtual Tour', 'virtual-tour'],
       ['Working Committee', 'working-committee'],
-    ]),
+    ]).map((c) => {
+      if (c.to === '/about-us/principals-welcome') return { ...c, adminLabel: "Principal's Message" };
+      if (c.to === '/about-us/vice-principals-message') return { ...c, hidden: true };
+      return c;
+    }),
   },
   {
     label: 'Admission', to: '/admission',
     children: sub('admission', [
       ['Procedure', 'procedure'],
       ['Online Registration', 'online-registration'],
-      ['Age Criteria', 'age-criteria'],
       ['Fee Structure', 'fee-structure'],
     ]).concat([{ label: 'Transfer Certificate', to: '/transfer-certificate' }]),
   },

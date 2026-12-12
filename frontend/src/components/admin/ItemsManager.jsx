@@ -43,6 +43,7 @@ const ASPECT = { faculty: 4 / 5, slides: 16 / 9, achievements: 3 / 2, sports: 3 
 
 // Per-layout label overrides.
 const LAYOUT_LABELS = {
+  process: { title: { label: 'Step name (e.g. Enquiry)', required: true }, subtitle: { label: 'Icon', icon: true }, description: { label: 'What happens in this step', textarea: true } },
   faculty: { title: { label: 'Teacher name', required: true }, subtitle: { label: 'Category (used by the filter, e.g. Administrative, Mathematics)', suggest: true }, description: { label: 'About (optional)', textarea: true }, image_url: { label: 'Photo', upload: true } },
   faq: { title: { label: 'Question', required: true }, description: { label: 'Answer', textarea: true } },
   tabs: { title: { label: 'Tab name (e.g. Library)' }, subtitle: { label: 'Icon (shown on the home page panel)', icon: true }, image_url: { label: 'Photo', upload: true } },
@@ -53,8 +54,11 @@ const LAYOUT_LABELS = {
   embed: { title: { label: 'Title' }, file_url: { label: 'Tour / video link (YouTube or 360° tour URL)', file: true } },
 };
 
+const COMMITTEE_LABELS = { title: { label: 'Member name', required: true }, subtitle: { label: 'Designation (e.g. President)' }, description: { label: 'Message', textarea: true }, image_url: { label: 'Photo', upload: true } };
+
 // Which fields each page layout needs.
 export const FIELDS_BY_LAYOUT = {
+  process: ['title', 'subtitle', 'description', 'sort_order'],
   faculty: ['title', 'subtitle', 'designation', 'qualification', 'experience', 'image_url', 'achievements', 'description', 'sort_order'],
   faq: ['title', 'description', 'sort_order'],
   items: ['title', 'subtitle', 'image_url', 'sort_order'],
@@ -73,6 +77,7 @@ export const FIELDS_BY_LAYOUT = {
 export default function ItemsManager({ slug, layout = 'cards' }) {
   const toast = useToast();
   const fields = FIELDS_BY_LAYOUT[layout] || FIELDS_BY_LAYOUT.cards;
+  const committee = slug === 'about-us/working-committee';
   const blank = () => ({ page_slug: slug, title: '', subtitle: '', description: '', captain: '', captain_message: '', gallery: '', incharge: '', captain_photo_url: '', incharge_photo_url: '', team_photo_url: '', image_url: '', file_url: '', qualification: '', experience: '', achievements: '', designation: '', sort_order: 0, is_active: true });
   const [rows, setRows] = useState([]);
   const [form, setForm] = useState(null);
@@ -108,8 +113,8 @@ export default function ItemsManager({ slug, layout = 'cards' }) {
           ...(layout !== 'items' && fields.includes('image_url') ? [{ key: 'image_url', label: 'Image', render: (r) => r.image_url ? <img src={r.image_url} alt="" className="h-10 w-14 rounded object-cover" /> : '–' }] : []),
           { key: 'title', label: layout === 'faculty' ? 'Name' : 'Title' },
           ...(layout === 'faculty' ? [{ key: 'designation', label: 'Designation' }] : []),
-          ...(layout === 'tabs' ? [{ key: 'subtitle', label: 'Icon', render: (r) => { if (!ICONS[r.subtitle]) return 'Automatic'; const I = ICONS[r.subtitle]; return <I size={22} className="text-slate-700" />; } }] : []),
-          ...(layout !== 'items' && layout !== 'tabs' && fields.includes('subtitle') ? [{ key: 'subtitle', label: layout === 'faculty' ? 'Category' : 'Subtitle' }] : []),
+          ...(layout === 'tabs' || layout === 'process' ? [{ key: 'subtitle', label: 'Icon', render: (r) => { if (!ICONS[r.subtitle]) return 'Automatic'; const I = ICONS[r.subtitle]; return <I size={22} className="text-slate-700" />; } }] : []),
+          ...(!['items', 'tabs', 'process'].includes(layout) && fields.includes('subtitle') ? [{ key: 'subtitle', label: layout === 'faculty' ? 'Category' : committee ? 'Designation' : 'Subtitle' }] : []),
           ...(layout === 'downloads' ? [{ key: 'file_url', label: 'File', render: (r) => r.file_url && r.file_url !== '#'
             ? <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">Uploaded</span>
             : <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">Missing</span> }] : []),
@@ -130,7 +135,7 @@ export default function ItemsManager({ slug, layout = 'cards' }) {
         {form && (
           <form onSubmit={save} className="grid items-start gap-4 md:grid-cols-2">
             {fields.map((k) => {
-              const f = layout === 'slides' ? { ...ALL[k], ...SLIDE_LABELS[k] } : layout === 'items' ? { ...ALL[k], ...ICON_LABELS[k] } : { ...ALL[k], ...LAYOUT_LABELS[layout]?.[k] };
+              const f = layout === 'slides' ? { ...ALL[k], ...SLIDE_LABELS[k] } : layout === 'items' ? { ...ALL[k], ...ICON_LABELS[k] } : { ...ALL[k], ...LAYOUT_LABELS[layout]?.[k], ...(committee && COMMITTEE_LABELS[k]) };
               return (
                 <div key={k} className={f.textarea || f.gallery || f.icon || f.file ? 'md:col-span-2' : ''}>
                   <label className="label">{f.label}</label>

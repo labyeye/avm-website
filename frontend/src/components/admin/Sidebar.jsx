@@ -13,7 +13,7 @@ const ICON_BY_PATH = {
   '/pastoral': Flag, '/public-disclosure': FileCheck, '/alumni': GraduationCap, '/contact-us': Phone,
 };
 const toTree = (nodes) => nodes.map((n) => ({
-  label: n.label,
+  label: n.adminLabel || n.label,
   to: toAdmin(n.to),
   icon: ICON_BY_PATH[n.to] || FileText,
   children: n.children ? toTree(n.children) : null,
