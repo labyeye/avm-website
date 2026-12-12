@@ -317,27 +317,38 @@ function LeaderMessages({ page }) {
   );
 }
 
-// Faculty grouped under subject headings; each card opens the teacher's own page.
+// Faculty: category filter on the left, compact cards on the right; each card opens the person's own page.
 function Faculty({ items }) {
+  const [picked, setPicked] = useState("All");
   if (!items.length) return <p className="mt-10 text-center text-white/70">Faculty details coming soon.</p>;
-  const groups = {};
-  items.forEach((it) => { (groups[it.subtitle?.trim() || "Other"] ||= []).push(it); });
-  return Object.entries(groups).map(([subject, teachers]) => (
-    <section key={subject} className="mt-10">
-      <h2 className="border-b border-white/15 pb-2 text-2xl font-bold">{subject}</h2>
-      <div className="mt-5 grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
-        {teachers.map((t) => (
-          <Link key={t.id} to={`/academics/faculty/${t.id}`} className="lift block overflow-hidden rounded-2xl bg-white/10 focus-visible:ring-2 focus-visible:ring-gold-400">
-            <img src={t.image_url || placeholder(400, 500, "Photo", "16346b")} alt="" loading="lazy" onError={imgFallback(400, 500, "Photo")} className="aspect-[4/5] w-full object-cover object-top" />
-            <div className="p-4">
-              <h3 className="font-semibold">{t.title}</h3>
-              {t.qualification && <p className="text-sm text-gold-400">{t.qualification}</p>}
+  const category = (t) => t.subtitle?.trim() || "Other";
+  const categories = [...new Set(items.map(category))];
+  const shown = picked === "All" ? items : items.filter((t) => category(t) === picked);
+  return (
+    <div className="mt-8 flex flex-col gap-5 md:flex-row md:items-start">
+      {/* Chips in a wrapping row on phones, a sticky side list on wider screens. */}
+      <div className="flex flex-wrap gap-2 md:sticky md:top-24 md:max-h-[75vh] md:w-48 md:shrink-0 md:flex-col md:flex-nowrap md:overflow-y-auto">
+        {["All", ...categories].map((c) => (
+          <button key={c} aria-pressed={picked === c} onClick={() => setPicked(c)}
+            className={`flex shrink-0 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition ${picked === c ? "bg-gold-500 text-navy-950" : "bg-white/10 hover:bg-white/20"}`}>
+            <span>{c}</span>
+            <span className="text-xs opacity-60">{c === "All" ? items.length : items.filter((t) => category(t) === c).length}</span>
+          </button>
+        ))}
+      </div>
+      <div className="grid flex-1 grid-cols-3 content-start gap-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7">
+        {shown.map((t) => (
+          <Link key={t.id} to={`/academics/faculty/${t.id}`} className="lift block overflow-hidden rounded-xl bg-white/10 text-center focus-visible:ring-2 focus-visible:ring-gold-400">
+            <img src={t.image_url || placeholder(300, 300, "Photo", "16346b")} alt="" loading="lazy" onError={imgFallback(300, 300, "Photo")} className="aspect-square w-full object-cover object-top" />
+            <div className="p-2">
+              <h3 className="text-xs font-semibold leading-snug sm:text-sm">{t.title}</h3>
+              {t.designation && <p className="mt-0.5 text-[11px] leading-snug text-gold-400 sm:text-xs">{t.designation}</p>}
             </div>
           </Link>
         ))}
       </div>
-    </section>
-  ));
+    </div>
+  );
 }
 
 // Achievements: photo cards with year/level badge.

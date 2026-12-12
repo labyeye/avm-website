@@ -24,6 +24,7 @@ const ALL = {
   team_photo_url: { label: 'Team photo', upload: true },
   file_url: { label: 'Document (PDF)', file: true },
   sort_order: { label: 'Sort Order', type: 'number' },
+  designation: { label: 'Designation (e.g. Principal, Vice Principal, PGT Mathematics)' },
   qualification: { label: 'Qualification (e.g. M.Sc., B.Ed.)' },
   experience: { label: 'Teaching experience (e.g. 8 years)' },
   achievements: { label: 'Achievements (one per line)', textarea: true },
@@ -42,7 +43,7 @@ const ASPECT = { faculty: 4 / 5, slides: 16 / 9, achievements: 3 / 2, sports: 3 
 
 // Per-layout label overrides.
 const LAYOUT_LABELS = {
-  faculty: { title: { label: 'Teacher name', required: true }, subtitle: { label: 'Subject (teachers are grouped by this, e.g. Mathematics)' }, description: { label: 'About (optional)', textarea: true }, image_url: { label: 'Photo', upload: true } },
+  faculty: { title: { label: 'Teacher name', required: true }, subtitle: { label: 'Category (used by the filter, e.g. Administrative, Mathematics)', suggest: true }, description: { label: 'About (optional)', textarea: true }, image_url: { label: 'Photo', upload: true } },
   faq: { title: { label: 'Question', required: true }, description: { label: 'Answer', textarea: true } },
   tabs: { title: { label: 'Tab name (e.g. Library)' }, subtitle: { label: 'Icon (shown on the home page panel)', icon: true }, image_url: { label: 'Photo', upload: true } },
   profile: { title: { label: 'Name' }, subtitle: { label: 'Designation' }, image_url: { label: 'Photo', upload: true } },
@@ -54,7 +55,7 @@ const LAYOUT_LABELS = {
 
 // Which fields each page layout needs.
 export const FIELDS_BY_LAYOUT = {
-  faculty: ['title', 'subtitle', 'qualification', 'experience', 'image_url', 'achievements', 'description', 'sort_order'],
+  faculty: ['title', 'subtitle', 'designation', 'qualification', 'experience', 'image_url', 'achievements', 'description', 'sort_order'],
   faq: ['title', 'description', 'sort_order'],
   items: ['title', 'subtitle', 'image_url', 'sort_order'],
   profile: ['title', 'subtitle', 'image_url'],
@@ -72,7 +73,7 @@ export const FIELDS_BY_LAYOUT = {
 export default function ItemsManager({ slug, layout = 'cards' }) {
   const toast = useToast();
   const fields = FIELDS_BY_LAYOUT[layout] || FIELDS_BY_LAYOUT.cards;
-  const blank = () => ({ page_slug: slug, title: '', subtitle: '', description: '', captain: '', captain_message: '', gallery: '', incharge: '', captain_photo_url: '', incharge_photo_url: '', team_photo_url: '', image_url: '', file_url: '', qualification: '', experience: '', achievements: '', sort_order: 0, is_active: true });
+  const blank = () => ({ page_slug: slug, title: '', subtitle: '', description: '', captain: '', captain_message: '', gallery: '', incharge: '', captain_photo_url: '', incharge_photo_url: '', team_photo_url: '', image_url: '', file_url: '', qualification: '', experience: '', achievements: '', designation: '', sort_order: 0, is_active: true });
   const [rows, setRows] = useState([]);
   const [form, setForm] = useState(null);
   const [deleting, setDeleting] = useState(null);
@@ -105,9 +106,10 @@ export default function ItemsManager({ slug, layout = 'cards' }) {
           { key: 'sort_order', label: 'Order' },
           ...(layout === 'items' ? [{ key: 'icon', label: 'Icon', render: (r) => { const I = iconByName(r.subtitle); return r.image_url ? <img src={r.image_url} alt="" className="h-8 w-8 object-contain" /> : <I size={24} className="text-slate-700" />; } }] : []),
           ...(layout !== 'items' && fields.includes('image_url') ? [{ key: 'image_url', label: 'Image', render: (r) => r.image_url ? <img src={r.image_url} alt="" className="h-10 w-14 rounded object-cover" /> : '–' }] : []),
-          { key: 'title', label: 'Title' },
+          { key: 'title', label: layout === 'faculty' ? 'Name' : 'Title' },
+          ...(layout === 'faculty' ? [{ key: 'designation', label: 'Designation' }] : []),
           ...(layout === 'tabs' ? [{ key: 'subtitle', label: 'Icon', render: (r) => { if (!ICONS[r.subtitle]) return 'Automatic'; const I = ICONS[r.subtitle]; return <I size={22} className="text-slate-700" />; } }] : []),
-          ...(layout !== 'items' && layout !== 'tabs' && fields.includes('subtitle') ? [{ key: 'subtitle', label: 'Subtitle' }] : []),
+          ...(layout !== 'items' && layout !== 'tabs' && fields.includes('subtitle') ? [{ key: 'subtitle', label: layout === 'faculty' ? 'Category' : 'Subtitle' }] : []),
           ...(layout === 'downloads' ? [{ key: 'file_url', label: 'File', render: (r) => r.file_url && r.file_url !== '#'
             ? <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">Uploaded</span>
             : <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">Missing</span> }] : []),
@@ -151,7 +153,9 @@ export default function ItemsManager({ slug, layout = 'cards' }) {
                     ? <ImageUpload aspect={k === 'captain_photo_url' || k === 'incharge_photo_url' ? 1 : k === 'team_photo_url' ? undefined : ASPECT[layout]} value={form[k]} onChange={(u) => set(k, u)} />
                     : f.textarea
                     ? <textarea rows={4} className="field" value={form[k] ?? ''} onChange={(e) => set(k, e.target.value)} />
-                    : <input type={f.type || 'text'} className="field" required={f.required} value={form[k] ?? ''} onChange={(e) => set(k, e.target.value)} />}
+                    : <input type={f.type || 'text'} className="field" required={f.required} value={form[k] ?? ''} onChange={(e) => set(k, e.target.value)} list={f.suggest ? `list-${k}` : undefined} />}
+                  {/* Offer values already used, so one category doesn't end up with two spellings. */}
+                  {f.suggest && <datalist id={`list-${k}`}>{[...new Set(rows.map((r) => r[k]?.trim()).filter(Boolean))].map((v) => <option key={v} value={v} />)}</datalist>}
                 </div>
               );
             })}

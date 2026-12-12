@@ -19,7 +19,7 @@ export default function FacultyDetail() {
   useEffect(() => { if (t) document.title = `${t.title} | Adarsh Vidya Mandir`; }, [t]);
 
   const facts = t ? [
-    [BookOpen, 'Subject', t.subtitle],
+    [BookOpen, 'Category', t.subtitle],
     [GraduationCap, 'Qualification', t.qualification],
     [Clock, 'Teaching experience', t.experience],
     [Award, 'Achievements', t.achievements],
@@ -35,7 +35,7 @@ export default function FacultyDetail() {
               <ZoomImage src={t.image_url || placeholder(400, 500, 'Photo', '16346b')} alt={t.title} className="mx-auto aspect-[4/5] w-full max-w-[320px] rounded-3xl object-cover object-top shadow-2xl" />
               <div>
                 <h1 className="text-3xl font-bold md:text-4xl">{t.title}</h1>
-                {t.subtitle && <p className="mt-1 text-lg text-gold-400">{t.subtitle} Teacher</p>}
+                {t.designation && <p className="mt-1 text-lg text-gold-400">{t.designation}</p>}
                 <dl className="mt-6 space-y-3">
                   {facts.map(([Icon, label, value]) => (
                     <div key={label} className="flex gap-4 rounded-2xl bg-white/10 p-4">
