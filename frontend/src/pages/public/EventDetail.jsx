@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { BookOpen, CalendarDays, ChevronLeft, Download, Image as ImageIcon, MapPin, Video } from "lucide-react";
+import { BookOpen, CalendarDays, ChevronDown, ChevronLeft, Download, Image as ImageIcon, MapPin, Video } from "lucide-react";
 import SiteLayout from "../../components/public/SiteLayout";
 import Reveal from "../../components/public/Reveal";
 import PhotoViewer from "../../components/public/PhotoViewer";
@@ -10,24 +10,42 @@ import { youtubeId } from "../../components/public/Testimonials";
 import { getEvent, eventZipUrl, originalPhotoUrl, ZIP_BATCH } from "../../api/public";
 import { placeholder } from "../../api/assets";
 import { fmtDate } from "./Events";
+import { downloadAlbumPdf } from "../../api/albumPdf";
 
 const fileName = (url = "") => url.split("?")[0].split("/").pop() || "file";
 const isLocal = (url = "") => /\/backend\/uploads\//.test(url);
 
 // Download in batches (ZIP of ZIP_BATCH files each) so big events don't time out or exhaust memory.
 function BatchDownloads({ eventId, total, type }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
   const parts = Math.ceil(total / ZIP_BATCH);
+
+  // Close on a click outside or on Escape.
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => !box.current.contains(e.target) && setOpen(false);
+    const esc = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
+
   if (!parts) return null;
   return (
-    <div className="mb-6 rounded-xl bg-white/10 p-4">
-      <p className="mb-3 flex items-center gap-2 text-sm font-medium"><Download size={16} className="text-gold-400" /> Download all {type}s in batches of {ZIP_BATCH}</p>
-      <div className="flex flex-wrap gap-2">
-        {Array.from({ length: parts }, (_, i) => (
-          <a key={i} href={eventZipUrl(eventId, type, i + 1)} className="btn-gold !px-3 !py-1.5">
-            Part {i + 1} <span className="text-xs font-normal opacity-70">({i * ZIP_BATCH + 1}–{Math.min(total, (i + 1) * ZIP_BATCH)})</span>
-          </a>
-        ))}
-      </div>
+    <div ref={box} className="relative z-30 mb-6 inline-block">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="btn-gold !px-4 !py-2.5">
+        <Download size={16} /> Download all {type}s <ChevronDown size={16} className={`transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="keep-dark absolute left-0 top-full mt-2 max-h-72 w-60 animate-pop overflow-y-auto rounded-xl bg-navy-900 py-1 text-white shadow-2xl">
+          {Array.from({ length: parts }, (_, i) => (
+            <a key={i} href={eventZipUrl(eventId, type, i + 1)} onClick={() => setOpen(false)} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm font-semibold transition hover:bg-blue-700">
+              Part {i + 1} <span className="text-xs font-normal opacity-70">{type}s {i * ZIP_BATCH + 1}–{Math.min(total, (i + 1) * ZIP_BATCH)}</span>
+            </a>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -97,6 +115,35 @@ function Videos({ videos, eventId }) {
         })}
       </div>
     </>
+  );
+}
+
+// The whole album as one PDF, poster first as the cover.
+function AlbumDownload({ title, poster, photos }) {
+  const [progress, setProgress] = useState("");
+  const [message, setMessage] = useState("");
+
+  const download = async () => {
+    setMessage("");
+    setProgress("Preparing…");
+    try {
+      const urls = [...(poster ? [poster] : []), ...photos.map((p) => p.url)];
+      const failed = await downloadAlbumPdf(urls, `${title} album`, (n, total) => setProgress(`Preparing ${n} of ${total}…`));
+      if (failed) setMessage(`${failed} photo(s) could not be loaded and were left out.`);
+    } catch {
+      setMessage("Could not create the PDF. Please try again.");
+    } finally {
+      setProgress("");
+    }
+  };
+
+  return (
+    <div className="mb-6 text-center">
+      <button type="button" className="btn-gold !px-5 !py-2.5" disabled={!!progress} onClick={download}>
+        <Download size={16} /> {progress || "Download album (PDF)"}
+      </button>
+      {message && <p role="status" className="mt-2 text-sm text-white/80">{message}</p>}
+    </div>
   );
 }
 
@@ -174,7 +221,7 @@ export default function EventDetail() {
           {current === "photos" && <Photos photos={photos} eventId={event.id} />}
           {current === "videos" && <Videos videos={videos} eventId={event.id} />}
           {current === "album" && (album.length
-            ? <FlipAlbum title={event.title} subtitle={fmtDate(event.event_date)} poster={event.poster_url} photos={album} />
+            ? <><AlbumDownload title={event.title} poster={event.poster_url} photos={album} /><FlipAlbum title={event.title} subtitle={fmtDate(event.event_date)} poster={event.poster_url} photos={album} /></>
             : <p className="py-10 text-center text-white/70">The album will be available once photos are added.</p>)}
         </div>
       </div>

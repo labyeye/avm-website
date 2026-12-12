@@ -33,9 +33,9 @@ export default function Events() {
         {error && <p className="text-center text-white/80">Could not load events.</p>}
         {!error && !events && <p className="text-center text-white/80">Loading…</p>}
         {events && !events.length && <p className="text-center text-white/80">No events yet. Please check back soon.</p>}
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {(events || []).map((e, i) => (
-            <Reveal key={e.id} from={FROM[i % 3]} delay={(i % 3) * 90} distance={90}>
+            <Reveal key={e.id} from={FROM[i % 3]} delay={(i % 4) * 90} distance={90}>
               <Link to={`/events/${e.id}`} className="lift group block overflow-hidden rounded-2xl bg-white/10">
                 <div className="relative aspect-[3/4] overflow-hidden bg-navy-900">
                   <img
@@ -54,7 +54,7 @@ export default function Events() {
                     {e.location && <p className="mt-1 flex items-center gap-1 text-xs text-white/80"><MapPin size={12} /> {e.location}</p>}
                   </div>
                 </div>
-                <div className="flex items-center gap-4 px-4 py-3 text-xs text-white/70">
+                <div className="flex items-center gap-3 px-3 py-3 text-xs text-white/70">
                   <span className="flex items-center gap-1"><ImageIcon size={14} /> {e.photo_count} photos</span>
                   <span className="flex items-center gap-1"><Video size={14} /> {e.video_count} videos</span>
                   <span className="ml-auto font-semibold text-gold-400 transition group-hover:translate-x-1">View →</span>
