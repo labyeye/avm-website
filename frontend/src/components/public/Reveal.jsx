@@ -23,6 +23,7 @@ export default function Reveal({ from = 'left', delay = 0, distance = 120, clip 
   return (
     <div ref={ref} className={clip ? 'overflow-x-clip' : undefined}>
       <div
+        data-reveal
         className={className}
         style={{
           opacity: shown ? 1 : 0,

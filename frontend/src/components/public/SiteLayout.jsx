@@ -8,11 +8,13 @@ import AdmissionBanner from './AdmissionBanner';
 import AdmissionsOpenButton from './AdmissionsOpenButton';
 import FloatingActions from './FloatingActions';
 import useSettings from '../../api/useSettings';
+import useSectionAnimation from '../../api/useSectionAnimation';
 
 export default function SiteLayout({ children }) {
   const settings = useSettings();
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  useSectionAnimation(pathname);
   return (
     <>
       <Navbar />
