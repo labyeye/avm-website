@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Dumbbell, FlaskConical, Laptop, Monitor, Music, School, Theater, Trophy } from 'lucide-react';
 import { getPage } from '../../api/public';
@@ -18,6 +18,10 @@ export default function FacilitiesShowcase() {
   const [items, setItems] = useState([]);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const hoverT = useRef(null);
+  // Panels move under the pointer while they resize, so hover only counts once the pointer rests (stops flip-flopping).
+  const pick = (i, delay = 0) => { clearTimeout(hoverT.current); hoverT.current = setTimeout(() => setActive(i), delay); };
+  useEffect(() => () => clearTimeout(hoverT.current), []);
 
   useEffect(() => {
     getPage('academics/facilities')
@@ -53,11 +57,12 @@ export default function FacilitiesShowcase() {
                 type="button"
                 aria-expanded={open}
                 aria-label={it.title}
-                onClick={() => setActive(i)}
-                onFocus={() => setActive(i)}
-                onMouseEnter={() => setActive(i)}
+                onClick={() => pick(i)}
+                onFocus={() => pick(i)}
+                onMouseEnter={() => pick(i, 140)}
+                onMouseLeave={() => clearTimeout(hoverT.current)}
                 style={{ flexGrow: open ? 8 : 1 }}
-                className={`keep-dark relative min-w-0 shrink-0 overflow-hidden text-left transition-[flex-grow,height,border-radius] duration-1000 ease-in-out motion-reduce:transition-none md:h-auto md:shrink md:basis-0 ${open ? 'h-[22rem] rounded-3xl' : 'h-20 rounded-[2.5rem] md:rounded-[3rem]'}`}
+                className={`keep-dark relative min-w-0 shrink-0 overflow-hidden text-left transition-[flex-grow,height,border-radius] duration-[900ms] ease-[cubic-bezier(0.4,0,0.2,1)] [will-change:flex-grow] motion-reduce:transition-none md:h-auto md:shrink md:basis-0 ${open ? 'h-[22rem] rounded-3xl' : 'h-20 rounded-[2.5rem] md:rounded-[3rem]'}`}
               >
                 <img src={it.image_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />

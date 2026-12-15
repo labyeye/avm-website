@@ -40,7 +40,7 @@ export const NAV = [
       ['Approach to Learning', 'approach-to-learning'],
       ['Facilities', 'facilities'],
       ['Faculty', 'faculty'],
-    ]),
+    ]).concat([{ label: 'Sample Papers', to: '/sample-papers' }]),
   },
   {
     label: 'Sports & Events', to: '/sports-and-activities',
@@ -60,7 +60,6 @@ export const NAV = [
     ]),
   },
   { label: 'Public Disclosure', to: '/public-disclosure' },
-  { label: 'Sample Papers', to: '/sample-papers' },
   { label: 'Alumni', to: '/alumni' },
   { label: 'Contact Us', to: '/contact-us' },
 ];
