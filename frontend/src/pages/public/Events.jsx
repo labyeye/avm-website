@@ -5,6 +5,7 @@ import SiteLayout from "../../components/public/SiteLayout";
 import Reveal from "../../components/public/Reveal";
 import { getEvents } from "../../api/public";
 import { placeholder } from "../../api/assets";
+import useSettings from "../../api/useSettings";
 
 export const fmtDate = (d) =>
   d ? new Date(`${String(d).slice(0, 10)}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "";
@@ -14,6 +15,8 @@ const FROM = ["left", "up", "right"];
 export default function Events() {
   const [events, setEvents] = useState(null);
   const [error, setError] = useState(false);
+  const settings = useSettings();
+  const banner = settings.events_banner;
 
   useEffect(() => {
     document.title = "Events | Adarsh Vidya Mandir";
@@ -22,10 +25,14 @@ export default function Events() {
 
   return (
     <SiteLayout>
-      <section className="relative flex h-48 items-end bg-gradient-to-br from-navy-900 to-navy-700 md:h-64">
+      <section
+        className={`relative flex items-end bg-cover bg-center ${banner ? "h-64 bg-navy-900 md:h-[26rem]" : "h-48 bg-gradient-to-br from-navy-900 to-navy-700 md:h-64"}`}
+        style={banner ? { backgroundImage: `url(${banner})` } : undefined}
+      >
+        {banner && <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/30 to-transparent" />}
         <div className="relative px-4 pb-6 md:px-10 lg:px-20">
-          <Reveal from="left" distance={160}><h1 className="text-3xl font-bold md:text-5xl">Events</h1></Reveal>
-          <Reveal from="right" distance={160} delay={120}><p className="mt-1 text-white/90">Celebrations, competitions and memories from AVM</p></Reveal>
+          <Reveal from="left" distance={160}><h1 className="text-3xl font-bold md:text-5xl">{settings.events_heading || "Events"}</h1></Reveal>
+          <Reveal from="right" distance={160} delay={120}><p className="mt-1 text-white/90">{settings.events_subheading ?? "Celebrations, competitions and memories from AVM"}</p></Reveal>
         </div>
       </section>
 

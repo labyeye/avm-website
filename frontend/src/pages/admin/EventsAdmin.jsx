@@ -4,6 +4,7 @@ import AdminLayout from '../../components/admin/AdminLayout';
 import DataTable from '../../components/admin/DataTable';
 import Modal from '../../components/admin/Modal';
 import ImageUpload from '../../components/admin/ImageUpload';
+import SettingsFields from '../../components/admin/SettingsFields';
 import VideoUpload from '../../components/admin/VideoUpload';
 import { useToast } from '../../components/admin/Toast';
 import { eventsApi, eventMediaApi, uploadImage } from '../../api/admin';
@@ -184,6 +185,7 @@ export default function EventsAdmin() {
   const [form, setForm] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [managing, setManaging] = useState(null);
+  const [tab, setTab] = useState('events');
 
   const load = () => eventsApi.list().then(setRows).catch((e) => toast.error(errorMessage(e, 'Failed to load events')));
   useEffect(() => { load(); /* eslint-disable-next-line */ }, []);
@@ -205,6 +207,23 @@ export default function EventsAdmin() {
 
   return (
     <AdminLayout title="Events">
+      <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+        {[['events', 'Events'], ['banner', 'Page banner']].map(([id, label]) => (
+          <button key={id} onClick={() => setTab(id)}
+            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${tab === id ? 'bg-slate-100 font-semibold text-navy-900' : 'bg-white text-slate-600 hover:text-navy-950'}`}>{label}</button>
+        ))}
+        <a href="/events" target="_blank" rel="noreferrer" className="btn-ghost ml-auto !py-1.5"><ExternalLink size={14} /> View page</a>
+      </div>
+      {tab === 'banner' ? (
+        <div className="space-y-2">
+          <p className="text-sm text-slate-500">The large image at the top of the Events page. Leave the image empty for the plain blue header.</p>
+          <SettingsFields fields={[
+            { key: 'events_banner', label: 'Banner image (wide, about 1920 × 600)', image: true, aspect: 16 / 5, textarea: true },
+            { key: 'events_heading', label: 'Heading', hint: 'Default: Events' },
+            { key: 'events_subheading', label: 'Sub-heading' },
+          ]} />
+        </div>
+      ) : (
       <DataTable
         rows={rows}
         searchKeys={['title', 'location']}
@@ -227,6 +246,7 @@ export default function EventsAdmin() {
           </div>
         )}
       />
+      )}
 
       <Modal open={!!form} title={form?.id ? 'Edit Event' : 'Add Event'} onClose={() => setForm(null)} wide>
         {form && (

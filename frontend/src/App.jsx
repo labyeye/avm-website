@@ -8,6 +8,7 @@ import EventDetail from './pages/public/EventDetail';
 import SportDetail from './pages/public/SportDetail';
 import RegistrationAck from './pages/public/RegistrationAck';
 import CommitteeDetail from './pages/public/CommitteeDetail';
+import HouseMemberDetail from './pages/public/HouseMemberDetail';
 import FacultyDetail from './pages/public/FacultyDetail';
 import TransferCertificate from './pages/public/TransferCertificate';
 import ProtectedRoute from './components/admin/ProtectedRoute';
@@ -39,6 +40,7 @@ export default function App() {
         <Route path="/academics/faculty/:itemId" element={<FacultyDetail />} />
         <Route path="/about-us/vice-principals-message" element={<Navigate to="/about-us/principals-welcome" replace />} />
         <Route path="/about-us/working-committee/:itemId" element={<CommitteeDetail />} />
+        <Route path="/pastoral/house-system/:house/:itemId" element={<HouseMemberDetail />} />
         <Route path="/admission/age-criteria" element={<Navigate to="/admission/procedure" replace />} />
         <Route path="/registration/acknowledgement/:token" element={<RegistrationAck />} />
         <Route path="/live" element={<Live />} />

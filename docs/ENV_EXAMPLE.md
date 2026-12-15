@@ -30,8 +30,12 @@ RAZORPAY_WEBHOOK_SECRET=xxxxxxxx        # same secret you set on the Razorpay we
 WHATSAPP_TOKEN=EAAG...                  # WhatsApp Business Cloud API (Meta) permanent token
 WHATSAPP_PHONE_ID=1234567890            # the sender's phone number ID
 WHATSAPP_TEMPLATE=registration_ack      # approved template; body variables: {{1}} student, {{2}} reg no., {{3}} acknowledgement link
+WHATSAPP_ENQUIRY_TEMPLATE=enquiry_reply  # approved template for the admission-enquiry auto-reply; body has ONE variable {{1}} (the message)
 APP_URL=https://avm.pixelatenest.com    # used to build the acknowledgement link
 ```
 Razorpay webhook: URL `https://<site>/backend/api/public/razorpay_webhook.php`, event `payment.captured`.
 The registration fee is set in Admin → Admission → Online Registration → Fee & Session (0 = no payment step).
+Enquiry auto-reply: create a Utility template in Meta, e.g. body `Dear Parent, {{1}} Thank you.`
+(Meta does not allow a template to start or end with a variable). The text for {{1}}, which classes are open,
+and the on/off switch are set in Admin → Admission → Admission Enquiry → Auto-reply (WhatsApp).
 Never put these secrets in the admin settings or the frontend: site settings are public.

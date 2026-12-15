@@ -134,6 +134,31 @@ function Members({ items }) {
   );
 }
 
+// House page: captain, vice captain, house master... each card opens their own page with class and message.
+function HouseMembers({ items, slug }) {
+  if (!items.length) return <p className="mt-10 text-center text-white/70">House leaders will be announced soon.</p>;
+  return (
+    <div className="mx-auto mt-10 grid max-w-5xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((m, i) => (
+        <Reveal key={m.id} {...stagger(i)}>
+          <Link to={`/${slug}/${m.id}`} className="lift group block overflow-hidden rounded-2xl bg-white/10 focus-visible:ring-2 focus-visible:ring-gold-400">
+            <div className="relative aspect-[4/5] overflow-hidden bg-navy-900">
+              <img src={m.image_url || placeholder(400, 500, "Photo", "16346b")} alt={m.title} loading="lazy" onError={imgFallback(400, 500, "Photo")}
+                className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-105" />
+              {m.subtitle && <span className="absolute left-3 top-3 rounded-full bg-gold-500 px-3 py-1 text-xs font-semibold text-navy-950">{m.subtitle}</span>}
+            </div>
+            <div className="p-4">
+              <h3 className="text-lg font-semibold leading-snug">{m.title}</h3>
+              {m.student_class && <p className="mt-0.5 text-sm text-white/75">{m.student_class}</p>}
+              {m.description && <p className="mt-3 text-sm font-semibold text-gold-400 transition group-hover:translate-x-1">Read message →</p>}
+            </div>
+          </Link>
+        </Reveal>
+      ))}
+    </div>
+  );
+}
+
 // Working Committee: compact cards like Faculty; each opens the member's own page with their message.
 function Committee({ items }) {
   return (
@@ -844,7 +869,7 @@ export default function DynamicPage() {
             <FacilityTabs items={page.items} />
           </Reveal>
         )}
-        {L === "members" && (slug === "about-us/working-committee" ? <Committee items={page.items} /> : <Members items={page.items} />)}
+        {L === "members" && (slug === "about-us/working-committee" ? <Committee items={page.items} /> : slug.startsWith("pastoral/house-system/") ? <HouseMembers items={page.items} slug={slug} /> : <Members items={page.items} />)}
         {L === "leadership" && <LeaderMessages page={page} />}
         {L === "achievements" && <Achievements items={page.items} />}
         {L === "sports" && <SportCards items={page.items} slug={slug} />}
