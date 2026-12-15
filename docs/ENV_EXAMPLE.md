@@ -21,3 +21,17 @@ If `backend/.env` is absent, the defaults above are used.
 | Variable | Example | Description |
 |---|---|---|
 | `VITE_API_BASE_URL` | `http://localhost:8000` | Origin serving `/backend/api/...`. Used by `axiosInstance.js` |
+
+## Online registration (Razorpay + WhatsApp) — optional, in `backend/.env` on the server
+```
+RAZORPAY_KEY_ID=rzp_live_xxxxxxxx
+RAZORPAY_KEY_SECRET=xxxxxxxxxxxxxxxx
+RAZORPAY_WEBHOOK_SECRET=xxxxxxxx        # same secret you set on the Razorpay webhook
+WHATSAPP_TOKEN=EAAG...                  # WhatsApp Business Cloud API (Meta) permanent token
+WHATSAPP_PHONE_ID=1234567890            # the sender's phone number ID
+WHATSAPP_TEMPLATE=registration_ack      # approved template; body variables: {{1}} student, {{2}} reg no., {{3}} acknowledgement link
+APP_URL=https://avm.pixelatenest.com    # used to build the acknowledgement link
+```
+Razorpay webhook: URL `https://<site>/backend/api/public/razorpay_webhook.php`, event `payment.captured`.
+The registration fee is set in Admin → Admission → Online Registration → Fee & Session (0 = no payment step).
+Never put these secrets in the admin settings or the frontend: site settings are public.

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Settings, LogOut, X, Home, FileText, ChevronDown, Radio, Info, UserPlus, BookOpen, Trophy, Flag, FileCheck, GraduationCap, Phone } from 'lucide-react';
+import { LayoutDashboard, Settings, LogOut, X, Home, FileText, ChevronDown, Radio, Info, UserPlus, BookOpen, Trophy, Flag, FileCheck, GraduationCap, Phone, ClipboardList } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import avmlogo from '../../assets/logo-256.png';
 
@@ -10,7 +10,7 @@ import { NAV as SITE_NAV } from '../../api/navConfig';
 const toAdmin = (to) => (to === '/' ? '/admin/home' : to === '/events' ? '/admin/events' : to === '/transfer-certificate' ? '/admin/tc' : `/admin/pages/${to.slice(1)}`);
 const ICON_BY_PATH = {
   '/': Home, '/about-us': Info, '/admission': UserPlus, '/academics': BookOpen, '/sports-and-activities': Trophy,
-  '/pastoral': Flag, '/public-disclosure': FileCheck, '/alumni': GraduationCap, '/contact-us': Phone,
+  '/pastoral': Flag, '/public-disclosure': FileCheck, '/sample-papers': ClipboardList, '/alumni': GraduationCap, '/contact-us': Phone,
 };
 const toTree = (nodes) => nodes.map((n) => ({
   label: n.adminLabel || n.label,

@@ -61,14 +61,15 @@ export default function FacilitiesShowcase() {
               >
                 <img src={it.image_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-                <span className={`absolute flex items-center gap-3 md:bottom-4 ${open ? 'bottom-4 left-4 right-4' : 'bottom-2 left-3 md:left-1/2 md:-translate-x-1/2'}`}>
+                <span
+                  style={{ left: open ? '1rem' : '50%', transform: open ? 'translateX(0)' : 'translateX(-50%)' }}
+                  className={`absolute bottom-2 flex max-w-[calc(100%-2rem)] items-center transition-[left,transform] duration-1000 ease-in-out motion-reduce:transition-none md:bottom-4 ${open ? 'bottom-4' : ''}`}
+                >
                   <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white text-navy-900 shadow-lg md:h-12 md:w-12"><Icon className="h-7 w-7 md:h-[22px] md:w-[22px]" /></span>
-                  {open && (
-                    <span className="min-w-0 animate-fadeUp">
-                      <span className="block truncate text-lg font-bold md:text-xl">{it.title}</span>
-                      <span className="line-clamp-2 text-sm text-white/85">{it.description}</span>
-                    </span>
-                  )}
+                  <span className={`min-w-0 overflow-hidden transition-[max-width,opacity,margin] ease-in-out motion-reduce:transition-none ${open ? 'ml-3 max-w-[40rem] opacity-100 duration-700 delay-500' : 'ml-0 max-w-0 opacity-0 duration-300'}`}>
+                    <span className="block truncate text-lg font-bold md:text-xl">{it.title}</span>
+                    <span className="line-clamp-2 text-sm text-white/85">{it.description}</span>
+                  </span>
                 </span>
               </button>
             );

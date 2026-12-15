@@ -28,6 +28,7 @@ const ALL = {
   qualification: { label: 'Qualification (e.g. M.Sc., B.Ed.)' },
   experience: { label: 'Teaching experience (e.g. 8 years)' },
   achievements: { label: 'Achievements (one per line)', textarea: true },
+  student_class: { label: 'Class (e.g. Class 12-A)' },
 };
 
 const SLIDE_LABELS = { title: { label: 'Slide Heading' }, subtitle: { label: 'Slide Sub-text' }, image_url: { label: 'Slide Image', upload: true } };
@@ -43,6 +44,7 @@ const ASPECT = { faculty: 4 / 5, slides: 16 / 9, achievements: 3 / 2, sports: 3 
 
 // Per-layout label overrides.
 const LAYOUT_LABELS = {
+  papers: { title: { label: 'Subject (e.g. Mathematics)', required: true }, subtitle: { label: 'Year (e.g. 2025-26; papers are grouped by this)', suggest: true }, description: { label: 'Details (optional, e.g. Sample Paper, Marking Scheme)' }, file_url: { label: 'Paper (PDF)', file: true } },
   process: { title: { label: 'Step name (e.g. Enquiry)', required: true }, subtitle: { label: 'Icon', icon: true }, description: { label: 'What happens in this step', textarea: true } },
   faculty: { title: { label: 'Teacher name', required: true }, subtitle: { label: 'Category (used by the filter, e.g. Administrative, Mathematics)', suggest: true }, description: { label: 'About (optional)', textarea: true }, image_url: { label: 'Photo', upload: true } },
   faq: { title: { label: 'Question', required: true }, description: { label: 'Answer', textarea: true } },
@@ -54,10 +56,15 @@ const LAYOUT_LABELS = {
   embed: { title: { label: 'Title' }, file_url: { label: 'Tour / video link (YouTube or 360° tour URL)', file: true } },
 };
 
+// House pages (House System -> each house): captain, vice captain, house master... each opens their own detail page.
+const HOUSE_LABELS = { title: { label: 'Name', required: true }, subtitle: { label: 'Designation (e.g. House Captain, Vice Captain, House Master)', suggest: true }, student_class: { label: 'Class (e.g. Class 12-A; leave empty for teachers)' }, description: { label: 'Message', textarea: true }, image_url: { label: 'Photo', upload: true } };
+const HOUSE_FIELDS = ['title', 'subtitle', 'student_class', 'image_url', 'description', 'sort_order'];
+
 const COMMITTEE_LABELS = { title: { label: 'Member name', required: true }, subtitle: { label: 'Designation (e.g. President)' }, description: { label: 'Message', textarea: true }, image_url: { label: 'Photo', upload: true } };
 
 // Which fields each page layout needs.
 export const FIELDS_BY_LAYOUT = {
+  papers: ['title', 'subtitle', 'description', 'file_url', 'sort_order'],
   process: ['title', 'subtitle', 'description', 'sort_order'],
   faculty: ['title', 'subtitle', 'designation', 'qualification', 'experience', 'image_url', 'achievements', 'description', 'sort_order'],
   faq: ['title', 'description', 'sort_order'],
@@ -76,9 +83,10 @@ export const FIELDS_BY_LAYOUT = {
 
 export default function ItemsManager({ slug, layout = 'cards' }) {
   const toast = useToast();
-  const fields = FIELDS_BY_LAYOUT[layout] || FIELDS_BY_LAYOUT.cards;
+  const house = layout === 'members' && slug.startsWith('pastoral/house-system/');
+  const fields = house ? HOUSE_FIELDS : FIELDS_BY_LAYOUT[layout] || FIELDS_BY_LAYOUT.cards;
   const committee = slug === 'about-us/working-committee';
-  const blank = () => ({ page_slug: slug, title: '', subtitle: '', description: '', captain: '', captain_message: '', gallery: '', incharge: '', captain_photo_url: '', incharge_photo_url: '', team_photo_url: '', image_url: '', file_url: '', qualification: '', experience: '', achievements: '', designation: '', sort_order: 0, is_active: true });
+  const blank = () => ({ page_slug: slug, title: '', subtitle: '', description: '', captain: '', captain_message: '', gallery: '', incharge: '', captain_photo_url: '', incharge_photo_url: '', team_photo_url: '', image_url: '', file_url: '', qualification: '', experience: '', achievements: '', designation: '', student_class: '', sort_order: 0, is_active: true });
   const [rows, setRows] = useState([]);
   const [form, setForm] = useState(null);
   const [deleting, setDeleting] = useState(null);
@@ -114,8 +122,9 @@ export default function ItemsManager({ slug, layout = 'cards' }) {
           { key: 'title', label: layout === 'faculty' ? 'Name' : 'Title' },
           ...(layout === 'faculty' ? [{ key: 'designation', label: 'Designation' }] : []),
           ...(layout === 'tabs' || layout === 'process' ? [{ key: 'subtitle', label: 'Icon', render: (r) => { if (!ICONS[r.subtitle]) return 'Automatic'; const I = ICONS[r.subtitle]; return <I size={22} className="text-slate-700" />; } }] : []),
-          ...(!['items', 'tabs', 'process'].includes(layout) && fields.includes('subtitle') ? [{ key: 'subtitle', label: layout === 'faculty' ? 'Category' : committee ? 'Designation' : 'Subtitle' }] : []),
-          ...(layout === 'downloads' ? [{ key: 'file_url', label: 'File', render: (r) => r.file_url && r.file_url !== '#'
+          ...(!['items', 'tabs', 'process'].includes(layout) && fields.includes('subtitle') ? [{ key: 'subtitle', label: layout === 'faculty' ? 'Category' : committee || house ? 'Designation' : 'Subtitle' }] : []),
+          ...(house ? [{ key: 'student_class', label: 'Class' }] : []),
+          ...(layout === 'downloads' || layout === 'papers' ? [{ key: 'file_url', label: 'File', render: (r) => r.file_url && r.file_url !== '#'
             ? <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">Uploaded</span>
             : <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">Missing</span> }] : []),
           { key: 'is_active', label: 'Status', render: (r) => Number(r.is_active)
@@ -135,7 +144,7 @@ export default function ItemsManager({ slug, layout = 'cards' }) {
         {form && (
           <form onSubmit={save} className="grid items-start gap-4 md:grid-cols-2">
             {fields.map((k) => {
-              const f = layout === 'slides' ? { ...ALL[k], ...SLIDE_LABELS[k] } : layout === 'items' ? { ...ALL[k], ...ICON_LABELS[k] } : { ...ALL[k], ...LAYOUT_LABELS[layout]?.[k], ...(committee && COMMITTEE_LABELS[k]) };
+              const f = layout === 'slides' ? { ...ALL[k], ...SLIDE_LABELS[k] } : layout === 'items' ? { ...ALL[k], ...ICON_LABELS[k] } : { ...ALL[k], ...LAYOUT_LABELS[layout]?.[k], ...(committee && COMMITTEE_LABELS[k]), ...(house && HOUSE_LABELS[k]) };
               return (
                 <div key={k} className={f.textarea || f.gallery || f.icon || f.file ? 'md:col-span-2' : ''}>
                   <label className="label">{f.label}</label>

@@ -28,6 +28,7 @@ export const NAV = [
     label: 'Admission', to: '/admission',
     children: sub('admission', [
       ['Procedure', 'procedure'],
+      ['Admission Enquiry', 'enquiry'],
       ['Online Registration', 'online-registration'],
       ['Fee Structure', 'fee-structure'],
     ]).concat([{ label: 'Transfer Certificate', to: '/transfer-certificate' }]),
@@ -59,6 +60,7 @@ export const NAV = [
     ]),
   },
   { label: 'Public Disclosure', to: '/public-disclosure' },
+  { label: 'Sample Papers', to: '/sample-papers' },
   { label: 'Alumni', to: '/alumni' },
   { label: 'Contact Us', to: '/contact-us' },
 ];

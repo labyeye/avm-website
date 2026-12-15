@@ -9,6 +9,8 @@ export const getStats = () => data(api.get(`${A}/stats.php`));
 
 export const getAdmissions = () => data(api.get(`${A}/admissions.php`));
 export const deleteAdmission = (id) => data(api.delete(`${A}/admissions.php`, { params: { id } }));
+export const getEnquiryReplyStatus = () => data(api.get(`${A}/admissions.php`, { params: { action: 'reply_status' } }));
+export const resendEnquiryWhatsapp = (id) => data(api.post(`${A}/admissions.php`, {}, { params: { id, action: 'resend_whatsapp' } }));
 
 // Generic CRUD helpers for gallery / testimonials / notices
 const crud = (name) => ({
@@ -61,6 +63,11 @@ export const uploadFile = (file) => {
 };
 
 export const eventsApi = crud('events');
+export const registrationsApi = {
+  list: () => data(api.get(`${A}/registrations.php`)),
+  remove: (id) => data(api.delete(`${A}/registrations.php`, { params: { id } })),
+  resendWhatsapp: (id) => data(api.post(`${A}/registrations.php`, {}, { params: { id, action: 'resend_whatsapp' } })),
+};
 export const tcApi = crud('tc');
 export const eventMediaApi = {
   list: (event_id) => data(api.get(`${A}/event_media.php`, { params: { event_id } })),

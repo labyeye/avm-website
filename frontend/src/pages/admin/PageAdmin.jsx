@@ -5,16 +5,18 @@ import AdminLayout from '../../components/admin/AdminLayout';
 import PageForm from '../../components/admin/PageForm';
 import ItemsManager from '../../components/admin/ItemsManager';
 import SettingsFields from '../../components/admin/SettingsFields';
+import EnquiryReplySettings from '../../components/admin/EnquiryReplySettings';
 import Messages from './Messages';
 import Testimonials from './Testimonials';
 import Admissions from './Admissions';
+import Registrations from './Registrations';
 import { getPage } from '../../api/admin';
 import { useToast } from '../../components/admin/Toast';
 import { errorMessage } from '../../api/axiosInstance';
 
 // What the items tab is called for each page.
 const ITEM_LABEL = {
-  faculty: 'Teachers', process: 'Steps', sports: 'Sports cards', achievements: 'Achievements', leadership: 'Students', profile: 'Person', embed: 'Tour / Video', tabs: 'Facilities (tabs)',
+  faculty: 'Teachers', process: 'Steps', papers: 'Papers', sports: 'Sports cards', achievements: 'Achievements', leadership: 'Students', profile: 'Person', embed: 'Tour / Video', tabs: 'Facilities (tabs)',
   academics: 'Programmes', 'sports-and-activities': 'Activities', pastoral: 'Programmes',
   'governing-body': 'Members', alumni: 'Alumni', downloads: 'Files', 'public-disclosure': 'Documents',
 };
@@ -33,7 +35,7 @@ function buildTabs(slug, layout) {
     { id: 'header', label: 'Header', render: () => <PageForm slug={slug} fields={['title', 'subtitle', 'banner_url', 'image_url', 'file_url', 'file_label', 'is_active']} /> },
     { id: 'content', label: 'Content', render: () => <PageForm slug={slug} fields={['body']} /> },
   ];
-  if (['cards', 'members', 'downloads', 'profile', 'embed', 'tabs', 'sports', 'leadership', 'achievements', 'faculty', 'process'].includes(layout)) {
+  if (['cards', 'members', 'downloads', 'profile', 'embed', 'tabs', 'sports', 'leadership', 'achievements', 'faculty', 'process', 'papers'].includes(layout)) {
     tabs.push({ id: 'items', label: ITEM_LABEL[slug] || ITEM_LABEL[layout] || 'Items', render: () => <ItemsManager slug={slug} layout={layout} /> });
   }
   if (layout === 'sports') {
@@ -54,8 +56,17 @@ function buildTabs(slug, layout) {
   if (layout === 'testimonials') {
     tabs.push({ id: 'testimonials', label: 'Testimonials', render: () => <Testimonials embedded /> });
   }
+  if (layout === 'registration') {
+    tabs.push({ id: 'registrations', label: 'Registrations', render: () => <Registrations embedded /> });
+    tabs.push({ id: 'fee', label: 'Fee & Session', render: () => (
+      <SettingsFields fields={[
+        { key: 'registration_fee', label: 'Registration fee (Rs.)', hint: 'Charged through Razorpay. Enter 0 for no payment step (the form then goes straight to the acknowledgement).' },
+        { key: 'registration_session', label: 'Session shown on the form', hint: 'For example 2026-2027.' },
+      ]} />) });
+  }
   if (layout === 'admission') {
     tabs.push({ id: 'enquiries', label: 'Enquiries', render: () => <Admissions embedded /> });
+    tabs.push({ id: 'autoreply', label: 'Auto-reply (WhatsApp)', render: () => <EnquiryReplySettings /> });
   }
   return tabs;
 }

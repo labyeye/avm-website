@@ -1,19 +1,21 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ChevronRight, Download, Eye, FileText, Maximize2, User, Users, X } from "lucide-react";
+import { BookOpen, ChevronRight, Download, Eye, FileText, Maximize2, User, Users, X } from "lucide-react";
 import SiteLayout from "../../components/public/SiteLayout";
 import RichText from "../../components/public/RichText";
 import ContactSection from "../../components/public/ContactSection";
 import AdmissionForm from "../../components/public/AdmissionForm";
 import Reveal from "../../components/public/Reveal";
 import WhyAVM from "../../components/public/WhyAVM";
+const FlipPdf = lazy(() => import("../../components/public/FlipPdf"));
 import ProcessSteps from "../../components/public/ProcessSteps";
+import RegistrationForm from "../../components/public/RegistrationForm";
 import AboutStory from "../../components/public/AboutStory";
 import FacilityTabs from "../../components/public/FacilityTabs";
 import Testimonials, { youtubeId } from "../../components/public/Testimonials";
 import ZoomImage, { Lightbox } from "../../components/public/ZoomImage";
 import { NAV } from "../../api/navConfig";
-import { getPage, downloadPageUrl } from "../../api/public";
+import { getPage, downloadPageUrl, downloadUrl } from "../../api/public";
 import { placeholder } from "../../api/assets";
 
 // Grid cells enter from the left / below / right by column, staggered.
@@ -145,6 +147,55 @@ function Committee({ items }) {
           </div>
         </Link>
       ))}
+    </div>
+  );
+}
+
+// Sample papers: pick a year, then download each subject's paper.
+function Papers({ items }) {
+  const [picked, setPicked] = useState("All");
+  const [flip, setFlip] = useState(null);
+  if (!items.length) return <p className="mt-10 text-center text-white/70">Sample papers will be added soon.</p>;
+  const year = (it) => it.subtitle?.trim() || "Other";
+  // Newest year first ("2025-26" sorts after "2024-25").
+  const years = [...new Set(items.map(year))].sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+  const shown = picked === "All" ? years : [picked];
+  return (
+    <div className="mt-8">
+      <div className="flex flex-wrap gap-2">
+        {["All", ...years].map((y) => (
+          <button key={y} aria-pressed={picked === y} onClick={() => setPicked(y)}
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${picked === y ? "bg-gold-500 text-navy-950" : "bg-white/10 hover:bg-white/20"}`}>{y}</button>
+        ))}
+      </div>
+      {shown.map((y) => (
+        <section key={y} className="mt-8">
+          <h2 className="border-b border-white/15 pb-2 text-2xl font-bold">{y}</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {items.filter((it) => year(it) === y).map((it) => {
+              const ready = it.file_url && it.file_url !== "#";
+              const href = !ready ? null : /\/backend\/uploads\//.test(it.file_url) ? downloadUrl(it.id) : it.file_url;
+              return (
+                <div key={it.id} className="lift flex items-center gap-3 rounded-xl bg-white/10 p-4">
+                  <FileText className="shrink-0 text-gold-400" size={28} />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-semibold leading-snug">{it.title}</h3>
+                    {it.description && <p className="text-xs text-white/70">{it.description}</p>}
+                  </div>
+                  {/* Flip reading works for PDFs stored on this site; a pasted external link can only be downloaded. */}
+                  {href && /\/backend\/uploads\/.*\.pdf$/i.test(it.file_url) && (
+                    <button type="button" onClick={() => setFlip({ url: it.file_url, title: `${it.title} ${y}`, href })} className="btn-ghost !px-3 !py-2" aria-label={`Flip through ${it.title} ${y}`} title="Flip PDF"><BookOpen size={16} /></button>
+                  )}
+                  {href
+                    ? <a href={href} target="_blank" rel="noopener noreferrer" className="btn-gold !px-3 !py-2" aria-label={`Download ${it.title} ${y}`}><Download size={16} /></a>
+                    : <span className="text-xs text-white/50">Soon</span>}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+      {flip && <Suspense fallback={null}><FlipPdf url={flip.url} title={flip.title} downloadHref={flip.href} onClose={() => setFlip(null)} /></Suspense>}
     </div>
   );
 }
@@ -693,8 +744,8 @@ export default function DynamicPage() {
   }
 
   const L = page.layout;
-  // Sports / leadership / activities pages use the banner as a large group-photo hero.
-  const bigHero = ["sports", "leadership"].includes(L) && page.banner_url;
+  // Sports / leadership / activities / working committee pages use the banner as a large group-photo hero.
+  const bigHero = (["sports", "leadership"].includes(L) || slug === "about-us/working-committee") && page.banner_url;
   return (
     <SiteLayout>
       <section
@@ -801,12 +852,18 @@ export default function DynamicPage() {
         {L === "sports" && <MasonryGallery urls={parseGallery(page.gallery)} title={page.title} />}
         {L === "downloads" && <Downloads items={page.items} />}
         {L === "faculty" && <Faculty items={page.items} />}
+        {L === "papers" && <Papers items={page.items} />}
         {L === "contact" && <ContactSection />}
       </div>
       {heroZoom && (
         <Lightbox src={page.banner_url} alt={page.title} onClose={() => setHeroZoom(false)} />
       )}
       {L === "testimonials" && <Testimonials />}
+      {L === "registration" && (
+        <div className="section bg-navy-700">
+          <RegistrationForm />
+        </div>
+      )}
       {L === "admission" && (
         <Reveal from="left" clip>
           <AdmissionForm showHeading={false} />

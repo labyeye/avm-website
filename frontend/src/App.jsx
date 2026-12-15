@@ -6,6 +6,7 @@ import Live from './pages/public/Live';
 import Events from './pages/public/Events';
 import EventDetail from './pages/public/EventDetail';
 import SportDetail from './pages/public/SportDetail';
+import RegistrationAck from './pages/public/RegistrationAck';
 import CommitteeDetail from './pages/public/CommitteeDetail';
 import FacultyDetail from './pages/public/FacultyDetail';
 import TransferCertificate from './pages/public/TransferCertificate';
@@ -39,6 +40,7 @@ export default function App() {
         <Route path="/about-us/vice-principals-message" element={<Navigate to="/about-us/principals-welcome" replace />} />
         <Route path="/about-us/working-committee/:itemId" element={<CommitteeDetail />} />
         <Route path="/admission/age-criteria" element={<Navigate to="/admission/procedure" replace />} />
+        <Route path="/registration/acknowledgement/:token" element={<RegistrationAck />} />
         <Route path="/live" element={<Live />} />
         <Route path="/transfer-certificate" element={<TransferCertificate />} />
         <Route path="/admin/tc" element={guard(<TcAdmin />)} />

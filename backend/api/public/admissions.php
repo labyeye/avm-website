@@ -1,11 +1,12 @@
 <?php
 require_once __DIR__ . '/../../config/session.php';
+require_once __DIR__ . '/../../config/enquiry.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('Method not allowed', 405);
 
 $in = json_input();
 $f = [];
-foreach (['student_name', 'parent_name', 'email', 'phone', 'dob', 'class_applied', 'relationship', 'state', 'city', 'curriculum'] as $k) {
+foreach (['student_name', 'parent_name', 'email', 'phone', 'dob', 'class_applied'] as $k) {
     $f[$k] = trim((string)($in[$k] ?? ''));
     if ($f[$k] === '') fail(ucfirst(str_replace('_', ' ', $k)) . ' is required', 422);
 }
@@ -16,10 +17,7 @@ $d = DateTime::createFromFormat('Y-m-d', $f['dob']);
 if (!$d || $d->format('Y-m-d') !== $f['dob'] || $d > new DateTime()) fail('Invalid date of birth', 422);
 $classes = array_merge(['Nursery', 'KG'], array_map(fn($n) => "Class $n", range(1, 12)));
 if (!in_array($f['class_applied'], $classes, true)) fail('Invalid class', 422);
-if (!in_array($f['relationship'], ['Father', 'Mother', 'Guardian'], true)) fail('Invalid relationship', 422);
-if ($f['curriculum'] !== 'CBSE') fail('Invalid curriculum', 422);
 if (mb_strlen($f['student_name']) > 150 || mb_strlen($f['parent_name']) > 150) fail('Name too long', 422);
-if (mb_strlen($f['state']) > 80 || mb_strlen($f['city']) > 80) fail('State or city too long', 422);
 if (($in['consent'] ?? false) !== true) fail('Please accept the consent checkbox', 422);
 
 // Each captcha works once, right or wrong.
@@ -33,7 +31,17 @@ try {
     $cols = implode(', ', array_keys($f));
     $marks = implode(', ', array_fill(0, count($f), '?'));
     $pdo->prepare("INSERT INTO admissions ($cols) VALUES ($marks)")->execute(array_values($f));
-    respond(['id' => (int)$pdo->lastInsertId()], 201);
+    $newId = (int)$pdo->lastInsertId();
+    // WhatsApp auto-reply: answer the parent first where the server allows it, so a slow WhatsApp API never delays the form.
+    if (function_exists('fastcgi_finish_request')) {
+        http_response_code(201);
+        echo json_encode(['success' => true, 'data' => ['id' => $newId]]);
+        session_write_close();
+        fastcgi_finish_request();
+    }
+    try { enquiry_autoreply($pdo, $newId); } catch (Throwable $e) { error_log('[AVM] Enquiry auto-reply failed: ' . $e->getMessage()); }
+    if (function_exists('fastcgi_finish_request')) exit();
+    respond(['id' => $newId], 201);
 } catch (PDOException $e) {
     db_fail($e);
 }

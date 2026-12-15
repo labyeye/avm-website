@@ -144,7 +144,7 @@ export default function Navbar() {
         <div className="hidden flex-1 items-center justify-end gap-3 xl:flex">
           <div className="hidden items-center gap-3 2xl:flex">{badges}</div>
           {portal && <a href={portal} target="_blank" rel="noopener noreferrer" className="hidden shrink-0 rounded-lg border border-gold-500/60 px-3 py-2 text-xs font-semibold text-gold-400 transition hover:bg-gold-500 hover:text-navy-950 xl:block">Parent Login</a>}
-          {showEnquire && <Link to="/admission/online-registration" className="hidden shrink-0 rounded-lg bg-gold-500 px-4 py-2 text-xs font-bold text-navy-950 transition hover:bg-gold-400 xl:block">Enquire Now</Link>}
+          {showEnquire && <Link to="/admission/enquiry" className="hidden shrink-0 rounded-lg bg-gold-500 px-4 py-2 text-xs font-bold text-navy-950 transition hover:bg-gold-400 xl:block">Enquire Now</Link>}
         </div>
 
         <button className="xl:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open}>
@@ -161,7 +161,7 @@ export default function Navbar() {
           <div className={`max-h-[calc(100dvh-11rem)] overflow-y-auto border-t border-white/10 bg-navy-900 px-4 pb-4 transition duration-300 ease-out ${open ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0'}`}>
             {nav.map((item) => <MobileItem key={item.label} item={item} close={close} />)}
             {portal && <a href={portal} target="_blank" rel="noopener noreferrer" className="mt-3 block rounded-lg border border-gold-500/60 py-3 text-center text-sm font-semibold text-gold-400">Parent Login</a>}
-            {showEnquire && <Link to="/admission/online-registration" onClick={close} className="mt-3 block rounded-lg bg-gold-500 py-3 text-center text-sm font-bold text-navy-950">Enquire Now</Link>}
+            {showEnquire && <Link to="/admission/enquiry" onClick={close} className="mt-3 block rounded-lg bg-gold-500 py-3 text-center text-sm font-bold text-navy-950">Enquire Now</Link>}
             <div className="mt-3 flex flex-wrap gap-2">{badges}</div>
           </div>
         </div>

@@ -6,11 +6,8 @@ import { useToast } from '../admin/Toast';
 import { asset, withFallback } from '../../api/assets';
 
 const CLASSES = ['Nursery', 'KG', ...Array.from({ length: 12 }, (_, i) => `Class ${i + 1}`)];
-const EMPTY = { student_name: '', parent_name: '', email: '', code: '+91', mobile: '', dob: '', class_applied: '', relationship: '', state: '', city: '', curriculum: '', captcha: '', consent: false };
+const EMPTY = { student_name: '', parent_name: '', email: '', code: '+91', mobile: '', dob: '', class_applied: '', captcha: '', consent: false };
 const CODES = ['+91', '+977', '+971', '+966', '+974', '+44', '+1'];
-const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Outside India'];
-// City is a dropdown for Bihar (by district); families elsewhere type theirs.
-const BIHAR = ['Araria', 'Arwal', 'Aurangabad', 'Banka', 'Begusarai', 'Bhagalpur', 'Bhojpur', 'Buxar', 'Darbhanga', 'East Champaran', 'Gaya', 'Gopalganj', 'Jamui', 'Jehanabad', 'Kaimur', 'Katihar', 'Khagaria', 'Kishanganj', 'Lakhisarai', 'Madhepura', 'Madhubani', 'Munger', 'Muzaffarpur', 'Nalanda', 'Nawada', 'Patna', 'Purnia', 'Rohtas', 'Saharsa', 'Samastipur', 'Saran', 'Sheikhpura', 'Sheohar', 'Sitamarhi', 'Siwan', 'Supaul', 'Vaishali', 'West Champaran'];
 const input = 'field !py-2.5';
 
 export default function AdmissionForm({ heading, subheading, showHeading = true }) {
@@ -81,11 +78,7 @@ export default function AdmissionForm({ heading, subheading, showHeading = true 
                 pattern={form.code === '+91' ? '[6-9][0-9]{9}' : '[0-9]{7,12}'} title={form.code === '+91' ? 'Enter a 10 digit mobile number' : 'Enter digits only'}
                 value={form.mobile} onChange={set('mobile')} className={input} />
             </div>
-            <div className="sm:col-span-2">{select('relationship', 'Select Relationship with Student', ['Father', 'Mother', 'Guardian'])}</div>
-            {select('state', 'Select State', STATES, (e) => setForm((f) => ({ ...f, state: e.target.value, city: '' })))}
-            {form.state && form.state !== 'Bihar' ? text('city', 'Enter City') : select('city', 'Select City', form.state === 'Bihar' ? BIHAR : [])}
-            {select('class_applied', 'Select Grade', CLASSES)}
-            {select('curriculum', 'Select Curriculum', ['CBSE'])}
+            <div className="sm:col-span-2">{select('class_applied', 'Select Grade', CLASSES)}</div>
             <label className="block text-xs font-semibold text-white sm:col-span-2">
               Student's Date of Birth *
               <input type="date" required value={form.dob} onChange={set('dob')} max={new Date().toISOString().slice(0, 10)} className={`${input} mt-1 font-normal`} />
