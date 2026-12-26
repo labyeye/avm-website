@@ -19,6 +19,7 @@ export default function FacilitiesShowcase() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const hoverT = useRef(null);
+  const rowRef = useRef(null);
   // Panels move under the pointer while they resize, so hover only counts once the pointer rests (stops flip-flopping).
   const pick = (i, delay = 0) => { clearTimeout(hoverT.current); hoverT.current = setTimeout(() => setActive(i), delay); };
   useEffect(() => () => clearTimeout(hoverT.current), []);
@@ -36,6 +37,17 @@ export default function FacilitiesShowcase() {
     return () => clearTimeout(t);
   }, [active, paused, items.length]);
 
+  // Photos keep one fixed size (the open-panel width) and the panel just reveals more of it, so nothing is re-scaled while the panel grows.
+  useEffect(() => {
+    const el = rowRef.current;
+    if (!el) return undefined;
+    const set = () => el.style.setProperty('--fw', `${Math.round((el.clientWidth - (items.length - 1) * 12) * 8 / (items.length + 7))}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [items.length]);
+
   if (!items.length) return null;
 
   return (
@@ -44,6 +56,7 @@ export default function FacilitiesShowcase() {
         <h2 className="text-center text-3xl font-semibold md:text-4xl">Our Facilities</h2>
         <p className="mb-8 mt-2 text-center text-white/90">Spaces where our students learn, play and perform</p>
         <div
+          ref={rowRef}
           className="flex flex-col gap-3 md:h-[30rem] md:flex-row"
           onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
           onPointerLeave={() => setPaused(false)}
@@ -64,7 +77,7 @@ export default function FacilitiesShowcase() {
                 style={{ flexGrow: open ? 8 : 1 }}
                 className={`keep-dark relative min-w-0 shrink-0 overflow-hidden text-left transition-[flex-grow,height,border-radius] duration-[900ms] ease-[cubic-bezier(0.4,0,0.2,1)] [will-change:flex-grow] motion-reduce:transition-none md:h-auto md:shrink md:basis-0 ${open ? 'h-[22rem] rounded-3xl' : 'h-20 rounded-[2.5rem] md:rounded-[3rem]'}`}
               >
-                <img src={it.image_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                <img src={it.image_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover md:inset-auto md:left-1/2 md:top-0 md:w-[var(--fw)] md:max-w-none md:-translate-x-1/2" />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
                 <span
                   style={{ left: open ? '1rem' : '50%', transform: open ? 'translateX(0)' : 'translateX(-50%)' }}

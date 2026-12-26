@@ -6,7 +6,18 @@ export default function useSectionAnimation(pathname) {
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !window.IntersectionObserver || !Element.prototype.animate) return undefined;
     const visible = new WeakSet();
+    // Cards inside grids / wrapped rows pop in one after another instead of all at once.
+    const stagger = (section) => {
+      const kids = [...section.querySelectorAll(':scope .grid > *, :scope .flex-wrap > *')]
+        .filter((el) => !el.closest('[data-reveal]') && !el.matches('[class*="animate-"], [class*="absolute"], [class*="fixed"]') && el.getBoundingClientRect().height > 0)
+        .slice(0, 24);
+      kids.forEach((el, i) => el.animate(
+        [{ opacity: 0, transform: 'translateY(28px) scale(.96)' }, { opacity: 1, transform: 'none' }],
+        { duration: 600, delay: 180 + Math.min(i, 9) * 70, easing: 'cubic-bezier(.22,.8,.3,1)', fill: 'backwards' },
+      ));
+    };
     const play = (section) => {
+      stagger(section);
       // Skip overlays (they are positioned, not content) and parts that <Reveal> already animates.
       [...section.children]
         .filter((el) => !el.matches('[data-reveal]') && !el.querySelector(':scope > [data-reveal]') && !['absolute', 'fixed'].includes(getComputedStyle(el).position))
